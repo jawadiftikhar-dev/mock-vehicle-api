@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Jawad Iftikhar">
+  <title>API Documentation - Mock Vehicle API Reference | Fleet Live</title>
+  <meta name="description" content="Complete reference for the Mock Vehicle API: vehicle endpoints, filtering and sorting, telemetry updates, fleet stats, health, SSE position stream, dispatch actions and error shapes.">
+  <link rel="canonical" href="https://jawadiftikhar-dev.github.io/mock-vehicle-api/docs.html">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Fleet Live">
+  <meta property="og:title" content="API Documentation - Mock Vehicle API">
+  <meta property="og:description" content="Every endpoint, parameter, example and error shape for the mock fleet API.">
+  <meta property="og:url" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/docs.html">
+  <meta property="og:image" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/assets/img/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/core.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "Mock Vehicle API documentation",
+    "description": "Complete reference for the Mock Vehicle API endpoints, parameters and examples.",
+    "url": "https://jawadiftikhar-dev.github.io/mock-vehicle-api/docs.html"
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>Index</button>
+      <nav class="index-nav" id="site-nav" aria-label="Primary">
+        <a href="dashboard.html"><span class="num">01</span>Dashboard</a>
+        <a href="explorer.html"><span class="num">02</span>Explorer</a>
+        <a href="map.html"><span class="num">03</span>Coverage</a>
+        <a href="stream.html"><span class="num">04</span>Stream</a>
+        <a href="docs.html" aria-current="page"><span class="num">05</span>Docs</a>
+        <a href="playground.html"><span class="num">06</span>Playground</a>
+        <a href="status.html"><span class="num">07</span>Status</a>
+        <a class="nav-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download<span aria-hidden="true"> ↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="page-head">
+        <div class="kicker">
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Document</span><span class="plate-number">API-001</span></span>
+          <span class="label">OpenAPI 3.1 available</span>
+        </div>
+        <h1 class="page-title">API documentation</h1>
+        <p class="page-lede">Everything the Mock Vehicle API exposes, with real examples from the running server. No keys, no accounts, no rate limits - just HTTP.</p>
+      </header>
+
+      <div class="docs-layout">
+        <nav class="docs-toc" aria-label="On this page">
+          <p class="docs-toc-title">On this page</p>
+          <ol>
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#running">Running locally</a></li>
+            <li><a href="#conventions">Conventions</a></li>
+            <li><a href="#vehicles">Vehicles</a></li>
+            <li><a href="#list-vehicles" class="toc-sub">List vehicles</a></li>
+            <li><a href="#get-vehicle" class="toc-sub">Get a vehicle</a></li>
+            <li><a href="#patch-vehicle" class="toc-sub">Update a vehicle</a></li>
+            <li><a href="#system">System</a></li>
+            <li><a href="#stats">Fleet stats</a></li>
+            <li><a href="#health">Health</a></li>
+            <li><a href="#stream">Position stream</a></li>
+            <li><a href="#actions">Dispatch actions</a></li>
+            <li><a href="#errors">Errors</a></li>
+            <li><a href="#legacy">Legacy aliases</a></li>
+            <li><a href="#openapi">OpenAPI &amp; tests</a></li>
+          </ol>
+        </nav>
+
+        <article class="docs-body">
+          <section class="doc-section" id="overview">
+            <h2>Overview <a class="anchor" href="#overview" aria-label="Link to Overview">#</a></h2>
+            <p>The Mock Vehicle API is a zero-dependency Node service that serves 400 generated vehicles over REST and broadcasts live position changes over Server-Sent Events. All data is fictional and stored in <code>data/vehicles.json</code>; mutations are held in memory and flushed atomically.</p>
+            <dl class="doc-facts">
+              <div><dt>Base URL</dt><dd><code>http://localhost:3000</code></dd></div>
+              <div><dt>Content type</dt><dd><code>application/json</code></dd></div>
+              <div><dt>Auth</dt><dd>None</dd></div>
+              <div><dt>Rate limit</dt><dd>None (it is a local mock)</dd></div>
+              <div><dt>CORS</dt><dd><code>*</code> on every API response</dd></div>
+              <div><dt>Version</dt><dd>1.0.0</dd></div>
+            </dl>
+          </section>
+
+          <section class="doc-section" id="running">
+            <h2>Running locally <a class="anchor" href="#running" aria-label="Link to Running locally">#</a></h2>
+            <p>Requires Node 18.17 or newer. There is no install step and no build step.</p>
+            <div class="code"><div class="code-head"><span>terminal</span><button class="code-copy" type="button" data-copy="#runCode">Copy</button></div><pre id="runCode">node server.js
+# Fleet Live - Mock Vehicle API
+# 400 vehicles | SSE every 5000ms | zero dependencies
+# Site http://localhost:3000/</pre></div>
+            <h3>Environment variables</h3>
+            <div class="table-scroll doc-table-wrap"><table class="data-table"><caption class="visually-hidden">Server environment variables</caption><thead><tr><th scope="col">Name</th><th scope="col">Default</th><th scope="col">Purpose</th></tr></thead><tbody>
+              <tr><td><code>PORT</code></td><td class="num">3000</td><td>HTTP port</td></tr>
+              <tr><td><code>HOST</code></td><td class="num">0.0.0.0</td><td>Bind address</td></tr>
+              <tr><td><code>SSE_INTERVAL_MS</code></td><td class="num">5000</td><td>Position event interval</td></tr>
+              <tr><td><code>SSE_HEARTBEAT_MS</code></td><td class="num">15000</td><td>Keep-alive comment interval</td></tr>
+              <tr><td><code>DATA_FILE</code></td><td class="num">data/vehicles.json</td><td>Dataset location</td></tr>
+              <tr><td><code>SITE_URL</code></td><td class="num">deploy URL</td><td>Canonical origin for metadata</td></tr>
+            </tbody></table></div>
+          </section>
+
+          <section class="doc-section" id="conventions">
+            <h2>Conventions <a class="anchor" href="#conventions" aria-label="Link to Conventions">#</a></h2>
+            <ul class="doc-list">
+              <li><strong>Envelopes.</strong> <code>/api/*</code> responses wrap resources in <code>{ "data": … }</code>. Collections add <code>{ "meta": … }</code>.</li>
+              <li><strong>Legacy shapes.</strong> <code>/vehicles</code> returns a bare array for backwards compatibility, with an <code>X-Total-Count</code> header.</li>
+              <li><strong>Status values.</strong> <code>active</code>, <code>idle</code>, <code>offline</code>, <code>maintenance</code>.</li>
+              <li><strong>Coordinates.</strong> WGS84 decimal degrees inside the continental US for generated data.</li>
+              <li><strong>Timestamps.</strong> ISO 8601 UTC strings.</li>
+              <li><strong>Errors.</strong> A JSON object with <code>error</code> and, for validation failures, a <code>details</code> array.</li>
+            </ul>
+          </section>
+
+          <section class="doc-section" id="vehicles">
+            <h2>Vehicles <a class="anchor" href="#vehicles" aria-label="Link to Vehicles">#</a></h2>
+            <p>A vehicle record includes identity, driver, status, location and telemetry.</p>
+            <div class="code"><div class="code-head"><span>Vehicle · 200</span><button class="code-copy" type="button" data-copy="#vehicleShape">Copy</button></div><pre id="vehicleShape">{
+  "id": 7,
+  "plate": "ZN-2342-MT",
+  "vin": "1MVAHR7KETF11GPBL",
+  "driver": "Anthony Perez",
+  "status": "active",
+  "lat": 35.494377,
+  "lng": -81.132182,
+  "city": "Charlotte",
+  "state": "NC",
+  "type": "Sedan",
+  "make": "Honda",
+  "model": "Accord",
+  "year": 2025,
+  "speed": 30,
+  "heading": 335,
+  "odometer": 103628,
+  "fuel": 20,
+  "lastSeen": "2026-12-11T13:16:02.893Z"
+}</pre></div>
+
+            <div class="doc-endpoint" id="list-vehicles">
+              <h3>List vehicles <a class="anchor" href="#list-vehicles" aria-label="Link to List vehicles">#</a></h3>
+              <p class="doc-route"><span class="method method--get">GET</span> <code>/api/vehicles</code><a class="try-link" href="playground.html?method=GET&amp;path=%2Fapi%2Fvehicles%3Flimit%3D5">Try in playground →</a></p>
+              <p>Returns a paginated envelope. All parameters are optional and combinable.</p>
+              <div class="table-scroll doc-table-wrap"><table class="data-table"><caption class="visually-hidden">Query parameters</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr></thead><tbody>
+                <tr><td><code>status</code></td><td class="num">enum</td><td class="num">all</td><td><code>all</code>, <code>active</code>, <code>idle</code>, <code>offline</code>, <code>maintenance</code></td></tr>
+                <tr><td><code>q</code></td><td class="num">string</td><td class="num">—</td><td>Search id, plate, driver, status, city, state, VIN, type, make, model</td></tr>
+                <tr><td><code>sort</code></td><td class="num">enum</td><td class="num">id</td><td>id, plate, driver, status, lat, lng, speed, heading, city, state, odometer, fuel, lastSeen</td></tr>
+                <tr><td><code>order</code></td><td class="num">enum</td><td class="num">asc</td><td><code>asc</code> or <code>desc</code></td></tr>
+                <tr><td><code>page</code></td><td class="num">integer</td><td class="num">1</td><td>1-based page number</td></tr>
+                <tr><td><code>limit</code></td><td class="num">integer</td><td class="num">25</td><td>1–400 records per page</td></tr>
+              </tbody></table></div>
+              <div class="code"><div class="code-head"><span>GET /api/vehicles?status=active&amp;limit=2 · 200</span><button class="code-copy" type="button" data-copy="#listExample">Copy</button></div><pre id="listExample">{
+  "data": [
+    { "id": 48, "plate": "AC-1108-YZ", "driver": "Robert Torres", "status": "active", "lat": 44.700245, "lng": -93.407846, "city": "Minneapolis", "state": "MN", "speed": 23 },
+    { "id": 367, "plate": "AH-6080-TE", "driver": "Mary Nguyen", "status": "active", "lat": 39.229023, "lng": -76.7431, "city": "Washington", "state": "DC", "speed": 34 }
+  ],
+  "meta": { "total": 195, "dataset": 400, "page": 1, "limit": 2, "pages": 98, "sort": "id", "order": "asc", "status": "active", "q": null }
+}</pre></div>
+            </div>
+
+            <div class="doc-endpoint" id="get-vehicle">
+              <h3>Get a vehicle <a class="anchor" href="#get-vehicle" aria-label="Link to Get a vehicle">#</a></h3>
+              <p class="doc-route"><span class="method method--get">GET</span> <code>/api/vehicles/:id</code><a class="try-link" href="playground.html?method=GET&amp;path=%2Fapi%2Fvehicles%2F7">Try in playground →</a></p>
+              <p>Returns one record, or a 404 with <code>{ "error": "Vehicle 99999 not found" }</code>.</p>
+              <div class="code"><div class="code-head"><span>GET /api/vehicles/7 · 200</span><button class="code-copy" type="button" data-copy="#oneVehicle">Copy</button></div><pre id="oneVehicle">{ "data": { "id": 7, "plate": "ZN-2342-MT", "driver": "Anthony Perez", "status": "active", "city": "Charlotte", "state": "NC", "lat": 35.494377, "lng": -81.132182, "speed": 30 } }</pre></div>
+            </div>
+
+            <div class="doc-endpoint" id="patch-vehicle">
+              <h3>Update a vehicle <a class="anchor" href="#patch-vehicle" aria-label="Link to Update a vehicle">#</a></h3>
+              <p class="doc-route"><span class="method method--patch">PATCH</span> <code>/api/vehicles/:id</code><a class="try-link" href="playground.html?method=PATCH&amp;path=%2Fapi%2Fvehicles%2F7">Try in playground →</a></p>
+              <p>Mutable fields: <code>status</code>, <code>speed</code>, <code>heading</code>, <code>lat</code>, <code>lng</code>, <code>fuel</code>, <code>odometer</code>, <code>driver</code>. Unknown fields are ignored; an update with no valid fields returns 400.</p>
+              <div class="code"><div class="code-head"><span>Request</span><button class="code-copy" type="button" data-copy="#patchExample">Copy</button></div><pre id="patchExample">PATCH /api/vehicles/7
+Content-Type: application/json
+
+{ "status": "maintenance", "fuel": 18 }</pre></div>
+              <div class="code"><div class="code-head"><span>Response · 200</span><button class="code-copy" type="button" data-copy="#patchResponse">Copy</button></div><pre id="patchResponse">{ "data": { "id": 7, "status": "maintenance", "fuel": 18, "lastSeen": "2026-12-11T13:26:02.124Z", "…": "full vehicle" } }</pre></div>
+            </div>
+          </section>
+
+          <section class="doc-section" id="system">
+            <h2>System <a class="anchor" href="#system" aria-label="Link to System">#</a></h2>
+
+            <div class="doc-endpoint" id="stats">
+              <h3>Fleet stats <a class="anchor" href="#stats" aria-label="Link to Fleet stats">#</a></h3>
+              <p class="doc-route"><span class="method method--get">GET</span> <code>/api/stats</code><a class="try-link" href="playground.html?method=GET&amp;path=%2Fapi%2Fstats">Try in playground →</a></p>
+              <div class="code"><div class="code-head"><span>200</span><button class="code-copy" type="button" data-copy="#statsExample">Copy</button></div><pre id="statsExample">{
+  "data": {
+    "total": 400,
+    "byStatus": { "active": 195, "idle": 121, "offline": 44, "maintenance": 40 },
+    "avgSpeed": 38.6,
+    "moving": 211,
+    "cities": 25,
+    "states": 21,
+    "totalMiles": 37621901,
+    "updatedAt": "2026-12-11T13:25:39.045Z"
+  },
+  "statuses": ["active", "idle", "offline", "maintenance"]
+}</pre></div>
+            </div>
+
+            <div class="doc-endpoint" id="health">
+              <h3>Health <a class="anchor" href="#health" aria-label="Link to Health">#</a></h3>
+              <p class="doc-route"><span class="method method--get">GET</span> <code>/api/health</code><a class="try-link" href="playground.html?method=GET&amp;path=%2Fapi%2Fhealth">Try in playground →</a></p>
+              <div class="code"><div class="code-head"><span>200</span><button class="code-copy" type="button" data-copy="#healthExample">Copy</button></div><pre id="healthExample">{
+  "status": "ok",
+  "service": "mockvehicle-api-platform",
+  "version": "1.0.0",
+  "timestamp": "2026-12-11T13:25:39.269Z",
+  "uptimeSeconds": 1869,
+  "dataset": { "total": 400, "updatedAt": "2026-12-11T13:25:39.045Z" },
+  "stream": { "clients": 1, "eventsSent": 357 },
+  "node": "v24.15.0"
+}</pre></div>
+            </div>
+          </section>
+
+          <section class="doc-section" id="stream">
+            <h2>Position stream <a class="anchor" href="#stream" aria-label="Link to Position stream">#</a></h2>
+            <p class="doc-route"><span class="method method--get">GET</span> <code>/api/positions</code><a class="try-link" href="stream.html">Open the console →</a></p>
+            <p>Server-Sent Events. The server sends a <code>retry</code> hint, a connected comment, then a <code>position</code> event every five seconds (default), occasional <code>status</code> events, and a <code>: ping</code> heartbeat every fifteen seconds.</p>
+            <div class="code"><div class="code-head"><span>text/event-stream</span><button class="code-copy" type="button" data-copy="#sseExample">Copy</button></div><pre id="sseExample">retry: 3000
+: connected
+
+id: 353
+event: position
+data: {"id":42,"plate":"XY-9876-ZW","driver":"Mary Johnson","status":"active","lat":38.124789,"lng":-97.653012,"speed":41,"heading":182,"city":"Dallas","state":"TX","timestamp":"2026-12-11T13:22:38.000Z","sequence":353}
+
+event: status
+data: {"id":88,"plate":"KA-5521-QU","status":"maintenance","timestamp":"2026-12-11T13:22:41.000Z","sequence":354}</pre></div>
+            <div class="note"><span><strong>Client tip.</strong> <code>EventSource</code> reconnects automatically. Keep the connection open, ignore malformed events, and close the source when the page unloads.</span></div>
+          </section>
+
+          <section class="doc-section" id="actions">
+            <h2>Dispatch actions <a class="anchor" href="#actions" aria-label="Link to Dispatch actions">#</a></h2>
+            <p class="doc-route"><span class="method method--post">POST</span> <code>/api/actions</code> · <span class="method method--get">GET</span> <code>/api/actions</code> · <span class="method method--delete">DELETE</span> <code>/api/actions</code><a class="try-link" href="playground.html?method=POST&amp;path=%2Fapi%2Factions">Try in playground →</a></p>
+            <p>An in-memory, bounded log (200 entries) for dashboard dispatches. Any JSON object is accepted; it is stored with an <code>id</code> and <code>receivedAt</code>.</p>
+            <div class="code"><div class="code-head"><span>POST body</span><button class="code-copy" type="button" data-copy="#actionExample">Copy</button></div><pre id="actionExample">{
+  "type": "dispatch-note",
+  "vehicleId": 2,
+  "plate": "GA-9149-PH",
+  "note": "Rear tire pressure flagged during live check."
+}</pre></div>
+            <div class="code"><div class="code-head"><span>202 Accepted</span><button class="code-copy" type="button" data-copy="#actionResponse">Copy</button></div><pre id="actionResponse">{
+  "ok": true,
+  "action": {
+    "id": 1,
+    "type": "dispatch-note",
+    "vehicleId": 2,
+    "receivedAt": "2026-12-11T12:58:52.420Z"
+  }
+}</pre></div>
+            <p><code>GET</code> returns <code>{ "data": [...], "total": n }</code> newest first. <code>DELETE</code> returns <code>{ "ok": true, "removed": n }</code>.</p>
+          </section>
+
+          <section class="doc-section" id="errors">
+            <h2>Errors <a class="anchor" href="#errors" aria-label="Link to Errors">#</a></h2>
+            <div class="table-scroll doc-table-wrap"><table class="data-table"><caption class="visually-hidden">Error responses</caption><thead><tr><th scope="col">Status</th><th scope="col">When</th><th scope="col">Body</th></tr></thead><tbody>
+              <tr><td class="num">400</td><td>Invalid query or JSON body</td><td><code>{ "error": "Invalid query", "details": ["…"] }</code></td></tr>
+              <tr><td class="num">404</td><td>Unknown vehicle or route</td><td><code>{ "error": "Vehicle 99999 not found" }</code></td></tr>
+              <tr><td class="num">405</td><td>Wrong method for a route</td><td><code>{ "error": "Method not allowed" }</code></td></tr>
+              <tr><td class="num">413</td><td>Action body above 64 KB</td><td><code>{ "error": "Payload too large" }</code></td></tr>
+              <tr><td class="num">500</td><td>Unexpected server error</td><td><code>{ "error": "Internal server error" }</code></td></tr>
+            </tbody></table></div>
+          </section>
+
+          <section class="doc-section" id="legacy">
+            <h2>Legacy aliases <a class="anchor" href="#legacy" aria-label="Link to Legacy aliases">#</a></h2>
+            <p>These routes keep the original demo contract working:</p>
+            <div class="table-scroll doc-table-wrap"><table class="data-table"><caption class="visually-hidden">Legacy routes</caption><thead><tr><th scope="col">Route</th><th scope="col">Behaviour</th></tr></thead><tbody>
+              <tr><td><code>/vehicles</code></td><td>Bare array. Supports <code>_page</code>, <code>_limit</code>, <code>_sort</code>, <code>_order</code>, <code>q</code>, <code>status</code>; sends <code>X-Total-Count</code>.</td></tr>
+              <tr><td><code>/vehicles/:id</code></td><td>Envelope <code>{ data }</code>, same as <code>/api/vehicles/:id</code>.</td></tr>
+              <tr><td><code>/positions</code></td><td>Alias of <code>/api/positions</code>.</td></tr>
+              <tr><td><code>/actions</code></td><td>Alias of <code>/api/actions</code>.</td></tr>
+            </tbody></table></div>
+          </section>
+
+          <section class="doc-section" id="openapi">
+            <h2>OpenAPI &amp; tests <a class="anchor" href="#openapi" aria-label="Link to OpenAPI and tests">#</a></h2>
+            <p>The machine-readable contract is served at <a class="text-link" href="/api/openapi.json">/api/openapi.json</a> and committed at <code>docs/openapi.json</code>. The project has no dependencies, so tests run on Node's built-in runner:</p>
+            <div class="code"><div class="code-head"><span>terminal</span><button class="code-copy" type="button" data-copy="#testCode">Copy</button></div><pre id="testCode">npm test
+# tests cover the generator, store queries and every API route</pre></div>
+          </section>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+          <p>A zero-dependency mock vehicle API and fleet operations site. Every vehicle, plate, driver and location is generated - nothing here is real.</p>
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mock Vehicle API</span><span class="plate-number">FL-400-EV</span></span>
+          <a class="footer-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download the source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="footer-col"><h2>Site</h2><ul><li><a href="dashboard.html"><span class="num">01</span>Dashboard</a></li><li><a href="explorer.html"><span class="num">02</span>Explorer</a></li><li><a href="map.html"><span class="num">03</span>Coverage</a></li><li><a href="stream.html"><span class="num">04</span>Stream</a></li><li><a href="status.html"><span class="num">07</span>Status</a></li></ul></div>
+        <div class="footer-col"><h2>Manual</h2><ul><li><a href="docs.html"><span class="num">05</span>API docs</a></li><li><a href="playground.html"><span class="num">06</span>Playground</a></li><li><a href="about.html"><span class="num">08</span>About</a></li><li><a href="changelog.html"><span class="num">09</span>Changelog</a></li><li><a href="faq.html"><span class="num">10</span>FAQ</a></li></ul></div>
+        <div class="footer-col"><h2>API</h2><ul><li><a href="/api">API index</a></li><li><a href="/api/vehicles">/api/vehicles</a></li><li><a href="/api/stats">/api/stats</a></li><li><a href="/api/health">/api/health</a></li><li><a href="/api/positions">/api/positions</a></li><li><a href="/api/openapi.json">OpenAPI 3.1</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Fleet Live · MIT</span>
+        <span class="footer-author">Built by <a href="https://www.jawadiftikhar.com" target="_blank" rel="noopener">Jawad Iftikhar</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com/projects" target="_blank" rel="noopener">Projects</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com#contact" target="_blank" rel="noopener">Hire</a><span class="sep" aria-hidden="true">·</span><a href="mailto:hello@jawadiftikhar.com">Email</a><span class="sep" aria-hidden="true">·</span><a href="https://wa.me/923076987496" target="_blank" rel="noopener">WhatsApp</a></span>
+        <span class="live-tag"><span class="dot dot--ok" aria-hidden="true"></span>Mock data only</span>
+        <span>Local time <span data-clock>--:--</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/docs.js"></script>
+</body>
+</html>

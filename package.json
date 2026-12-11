@@ -1,14 +1,44 @@
 {
-  "name": "mock-vehicle-api",
+  "name": "mockvehicle-api-platform",
   "version": "1.0.0",
   "private": true,
-  "description": "Mock vehicle REST API + SSE position stream",
-  "scripts": {
-    "generate": "node scripts/generate-vehicles.js",
-    "start": "node server.js",
-    "dev": "node server.js"
+  "type": "module",
+  "description": "Fleet Live - a free, open-source mock vehicle REST API, live SSE position stream, and multipage fleet operations website built with zero dependencies.",
+  "homepage": "https://jawadiftikhar-dev.github.io/mock-vehicle-api/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jawadiftikhar-dev/mock-vehicle-api.git"
   },
-  "devDependencies": {
-    "json-server": "^0.17.4"
-  }
+  "bugs": {
+    "url": "https://github.com/jawadiftikhar-dev/mock-vehicle-api/issues"
+  },
+  "author": "Jawad Iftikhar (https://www.jawadiftikhar.com)",
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "generate": "node scripts/generate-vehicles.js",
+    "demo": "node scripts/build-demo-data.js",
+    "test": "node --test"
+  },
+  "keywords": [
+    "mock-api",
+    "vehicle-api",
+    "fleet-management",
+    "fleet-dashboard",
+    "server-sent-events",
+    "sse",
+    "nodejs",
+    "zero-dependencies",
+    "open-source",
+    "free-website-template",
+    "dashboard-template",
+    "developer-tools",
+    "github-pages",
+    "rest-api",
+    "html-css-javascript"
+  ],
+  "license": "MIT"
 }

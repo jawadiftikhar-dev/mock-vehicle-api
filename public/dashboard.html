@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Jawad Iftikhar">
+  <title>Fleet Dashboard - Live Vehicle Operations | Fleet Live</title>
+  <meta name="description" content="Live fleet operations dashboard for the Mock Vehicle API: search, filter, sort and inspect 400 vehicles, watch SSE position updates, dispatch actions and export the fleet.">
+  <link rel="canonical" href="https://jawadiftikhar-dev.github.io/mock-vehicle-api/dashboard.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fleet Live">
+  <meta property="og:title" content="Fleet Dashboard - Live Vehicle Operations">
+  <meta property="og:description" content="Search, filter and inspect 400 mock vehicles with live SSE updates and dispatch actions.">
+  <meta property="og:url" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/dashboard.html">
+  <meta property="og:image" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/assets/img/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/core.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="index.html">
+        <span class="wordmark-plate" aria-hidden="true">FL</span>
+        <span class="wordmark-text">Fleet Live</span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+        <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        Index
+      </button>
+      <nav class="index-nav" id="site-nav" aria-label="Primary">
+        <a href="dashboard.html" aria-current="page"><span class="num">01</span>Dashboard</a>
+        <a href="explorer.html"><span class="num">02</span>Explorer</a>
+        <a href="map.html"><span class="num">03</span>Coverage</a>
+        <a href="stream.html"><span class="num">04</span>Stream</a>
+        <a href="docs.html"><span class="num">05</span>Docs</a>
+        <a href="playground.html"><span class="num">06</span>Playground</a>
+        <a href="status.html"><span class="num">07</span>Status</a>
+        <a class="nav-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download<span aria-hidden="true"> ↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="page-head page-head--app">
+        <div class="kicker">
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mode</span><span class="plate-number">Live ops</span></span>
+          <span class="badge badge--muted" id="connectionBadge" data-connection><span class="dot" aria-hidden="true"></span>Connecting</span>
+        </div>
+        <h1 class="page-title">Fleet dashboard</h1>
+        <p class="page-lede">The whole fleet in one register. Filter the table, open a vehicle, watch positions arrive over SSE, and dispatch a note - all against the real local API.</p>
+      </header>
+
+      <section class="ops-stats" aria-label="Fleet summary">
+        <div class="ops-stat"><span class="label">Fleet</span><strong data-stat-total>400</strong><span class="ops-sub mono">records</span></div>
+        <div class="ops-stat"><span class="label">Active</span><strong data-stat-active class="tone-ok">—</strong><span class="ops-sub mono">reporting</span></div>
+        <div class="ops-stat"><span class="label">Idle</span><strong data-stat-idle class="tone-warn">—</strong><span class="ops-sub mono">parked</span></div>
+        <div class="ops-stat"><span class="label">Offline</span><strong data-stat-offline class="tone-bad">—</strong><span class="ops-sub mono">no signal</span></div>
+        <div class="ops-stat"><span class="label">Avg speed</span><strong data-stat-speed>—</strong><span class="ops-sub mono">mph moving</span></div>
+        <div class="ops-stat"><span class="label">Events</span><strong data-stat-events>0</strong><span class="ops-sub mono">this session</span></div>
+      </section>
+
+      <div class="dash-toolbar" role="search">
+        <div class="search-field dash-search">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <label class="visually-hidden" for="dashSearch">Search vehicles by plate, driver, city, status or id</label>
+          <input class="input" id="dashSearch" type="search" placeholder="Search plate, driver, city, status, id…" autocomplete="off">
+        </div>
+        <div class="dash-filters" role="group" aria-label="Filter by status">
+          <button class="chip is-active" type="button" data-status="all" aria-pressed="true">All</button>
+          <button class="chip" type="button" data-status="active" aria-pressed="false"><span class="dot dot--ok" aria-hidden="true"></span>Active</button>
+          <button class="chip" type="button" data-status="idle" aria-pressed="false"><span class="dot dot--warn" aria-hidden="true"></span>Idle</button>
+          <button class="chip" type="button" data-status="offline" aria-pressed="false"><span class="dot dot--bad" aria-hidden="true"></span>Offline</button>
+          <button class="chip" type="button" data-status="maintenance" aria-pressed="false"><span class="dot dot--info" aria-hidden="true"></span>Maintenance</button>
+        </div>
+        <div class="dash-selects">
+          <label class="visually-hidden" for="dashPageSize">Rows per page</label>
+          <select class="select" id="dashPageSize">
+            <option value="25">25 / page</option>
+            <option value="50" selected>50 / page</option>
+            <option value="100">100 / page</option>
+            <option value="400">All 400</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" type="button" id="exportBtn">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <section class="panel dash-table-panel" aria-labelledby="fleetTableTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="fleetTableTitle">Fleet register <span class="panel-count" id="resultCount">—</span></h2>
+            <span class="label" id="sortLabel">Sort · id asc</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table fleet-table" id="fleetTable">
+              <caption class="visually-hidden">Fleet vehicles with status, speed, location and coordinates. Sortable columns.</caption>
+              <thead>
+                <tr>
+                  <th scope="col" aria-sort="ascending"><button class="th-sort is-active" type="button" data-sort="id">#<span class="sort-mark" aria-hidden="true">↑</span></button></th>
+                  <th scope="col"><button class="th-sort" type="button" data-sort="plate">Plate<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button class="th-sort" type="button" data-sort="driver">Driver<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button class="th-sort" type="button" data-sort="status">Status<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button class="th-sort" type="button" data-sort="speed">Speed<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button class="th-sort" type="button" data-sort="city">Location<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col" class="col-coord"><button class="th-sort" type="button" data-sort="lat">Coordinates<span class="sort-mark" aria-hidden="true"></span></button></th>
+                  <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="fleetRows">
+                <tr><td colspan="8"><div class="empty-state"><span class="spinner" aria-hidden="true"></span><span class="empty-title">Loading fleet</span><span>Reading /api/vehicles…</span></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="panel-foot">
+            <span class="label" id="pageInfo">Page 1</span>
+            <div class="pager-controls">
+              <button class="btn btn-ghost btn-sm" type="button" id="prevPage" disabled>← Prev</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="nextPage">Next →</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel dash-feed-panel" aria-labelledby="feedTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="feedTitle">Position feed</h2>
+            <div class="feed-actions">
+              <button class="btn btn-ghost btn-sm" type="button" id="pauseBtn" aria-pressed="false">Pause</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="clearFeedBtn">Clear</button>
+            </div>
+          </div>
+          <div class="feed" id="feed" role="log" aria-live="polite" aria-label="Live position events">
+            <div class="empty-state"><span class="empty-title">Waiting for events</span><span>The stream emits a position every few seconds.</span></div>
+          </div>
+          <div class="panel-foot feed-foot">
+            <span class="label" id="pendingLabel" hidden>0 queued actions</span>
+            <span class="label" id="feedClock">SSE · /api/positions</span>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="drawer" id="vehicleDialog" aria-labelledby="dialogTitle">
+    <form method="dialog" class="drawer-head">
+      <h2 id="dialogTitle">Vehicle detail</h2>
+      <button class="btn-icon" type="submit" aria-label="Close vehicle detail">✕</button>
+    </form>
+    <div class="drawer-body" id="dialogBody"></div>
+    <form class="drawer-foot" id="dispatchForm">
+      <button class="btn btn-ghost" type="button" id="dispatchClose">Close</button>
+      <button class="btn btn-primary" type="submit" id="dispatchSave">Save dispatch</button>
+    </form>
+  </dialog>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+          <p>A zero-dependency mock vehicle API and fleet operations site. Every vehicle, plate, driver and location is generated - nothing here is real.</p>
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mock Vehicle API</span><span class="plate-number">FL-400-EV</span></span>
+          <a class="footer-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download the source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="footer-col"><h2>Site</h2><ul><li><a href="dashboard.html"><span class="num">01</span>Dashboard</a></li><li><a href="explorer.html"><span class="num">02</span>Explorer</a></li><li><a href="map.html"><span class="num">03</span>Coverage</a></li><li><a href="stream.html"><span class="num">04</span>Stream</a></li><li><a href="status.html"><span class="num">07</span>Status</a></li></ul></div>
+        <div class="footer-col"><h2>Manual</h2><ul><li><a href="docs.html"><span class="num">05</span>API docs</a></li><li><a href="playground.html"><span class="num">06</span>Playground</a></li><li><a href="about.html"><span class="num">08</span>About</a></li><li><a href="changelog.html"><span class="num">09</span>Changelog</a></li><li><a href="faq.html"><span class="num">10</span>FAQ</a></li></ul></div>
+        <div class="footer-col"><h2>API</h2><ul><li><a href="/api">API index</a></li><li><a href="/api/vehicles">/api/vehicles</a></li><li><a href="/api/stats">/api/stats</a></li><li><a href="/api/health">/api/health</a></li><li><a href="/api/positions">/api/positions</a></li><li><a href="/api/openapi.json">OpenAPI 3.1</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Fleet Live · MIT</span>
+        <span class="footer-author">Built by <a href="https://www.jawadiftikhar.com" target="_blank" rel="noopener">Jawad Iftikhar</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com/projects" target="_blank" rel="noopener">Projects</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com#contact" target="_blank" rel="noopener">Hire</a><span class="sep" aria-hidden="true">·</span><a href="mailto:hello@jawadiftikhar.com">Email</a><span class="sep" aria-hidden="true">·</span><a href="https://wa.me/923076987496" target="_blank" rel="noopener">WhatsApp</a></span>
+        <span class="live-tag"><span class="dot dot--ok" aria-hidden="true"></span>Mock data only</span>
+        <span>Local time <span data-clock>--:--</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/dashboard.js"></script>
+</body>
+</html>

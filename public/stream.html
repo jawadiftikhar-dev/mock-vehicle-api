@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Jawad Iftikhar">
+  <title>Live SSE Stream Console - Watch Vehicle Events | Fleet Live</title>
+  <meta name="description" content="Watch the Mock Vehicle API Server-Sent Events stream in real time: position and status events, raw payloads, event rate and connected clients.">
+  <link rel="canonical" href="https://jawadiftikhar-dev.github.io/mock-vehicle-api/stream.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fleet Live">
+  <meta property="og:title" content="Live SSE Stream Console - Mock Vehicle API">
+  <meta property="og:description" content="Watch position and status events arrive over Server-Sent Events in real time.">
+  <meta property="og:url" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/stream.html">
+  <meta property="og:image" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/assets/img/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/core.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>Index</button>
+      <nav class="index-nav" id="site-nav" aria-label="Primary">
+        <a href="dashboard.html"><span class="num">01</span>Dashboard</a>
+        <a href="explorer.html"><span class="num">02</span>Explorer</a>
+        <a href="map.html"><span class="num">03</span>Coverage</a>
+        <a href="stream.html" aria-current="page"><span class="num">04</span>Stream</a>
+        <a href="docs.html"><span class="num">05</span>Docs</a>
+        <a href="playground.html"><span class="num">06</span>Playground</a>
+        <a href="status.html"><span class="num">07</span>Status</a>
+        <a class="nav-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download<span aria-hidden="true"> ↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="page-head">
+        <div class="kicker">
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Channel</span><span class="plate-number">SSE</span></span>
+          <span class="badge badge--muted" id="streamBadge"><span class="dot" aria-hidden="true"></span>Connecting</span>
+        </div>
+        <h1 class="page-title">Stream console</h1>
+        <p class="page-lede">A raw view of <code>/api/positions</code>. Every position and status event lands here with its payload, rate and connected client count. Pause, filter, clear, or emit a synthetic event.</p>
+      </header>
+
+      <section class="ops-stats stream-stats" aria-label="Stream summary">
+        <div class="ops-stat"><span class="label">Received</span><strong id="statReceived">0</strong><span class="ops-sub mono">this session</span></div>
+        <div class="ops-stat"><span class="label">Rate</span><strong id="statRate">0</strong><span class="ops-sub mono">events / min</span></div>
+        <div class="ops-stat"><span class="label">Clients</span><strong id="statClients">0</strong><span class="ops-sub mono">connected</span></div>
+        <div class="ops-stat"><span class="label">Last event</span><strong id="statLast" class="stat-small">—</strong><span class="ops-sub mono">timestamp</span></div>
+      </section>
+
+      <div class="stream-layout">
+        <section class="panel stream-panel" aria-labelledby="consoleTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="consoleTitle">Event console</h2>
+            <div class="feed-actions">
+              <button class="btn btn-ghost btn-sm" type="button" id="streamPause" aria-pressed="false">Pause</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="streamEmit">Emit test event</button>
+              <button class="btn btn-ghost btn-sm" type="button" id="streamClear">Clear</button>
+            </div>
+          </div>
+          <div class="stream-toolbar">
+            <div class="dash-filters" role="group" aria-label="Filter events">
+              <button class="chip is-active" type="button" data-event-filter="all" aria-pressed="true">All events</button>
+              <button class="chip" type="button" data-event-filter="position" aria-pressed="false">Position</button>
+              <button class="chip" type="button" data-event-filter="status" aria-pressed="false">Status</button>
+            </div>
+            <label class="check"><input type="checkbox" id="streamAutoscroll" checked> Auto-follow</label>
+          </div>
+          <div class="stream-log" id="streamLog" role="log" aria-live="polite" aria-label="SSE events">
+            <div class="empty-state"><span class="empty-title">Waiting for events</span><span>A position event arrives every few seconds.</span></div>
+          </div>
+          <div class="panel-foot">
+            <span class="label">GET /api/positions</span>
+            <span class="label" id="streamFoot">text/event-stream</span>
+          </div>
+        </section>
+
+        <aside class="stream-side">
+          <section class="panel" aria-labelledby="consumeTitle">
+            <div class="panel-head"><h2 class="panel-title" id="consumeTitle">Consume it</h2></div>
+            <div class="panel-body">
+              <div class="code">
+                <div class="code-head"><span>JavaScript</span><button class="code-copy" type="button" data-copy="#consumeCode">Copy</button></div>
+                <pre id="consumeCode">const source = new EventSource('/api/positions');
+
+source.addEventListener('position', event => {
+  const vehicle = JSON.parse(event.data);
+  console.log(vehicle.plate, vehicle.lat, vehicle.lng);
+});
+
+source.addEventListener('status', event => {
+  console.log('status', JSON.parse(event.data));
+});</pre>
+              </div>
+            </div>
+          </section>
+          <section class="panel" aria-labelledby="eventShapeTitle">
+            <div class="panel-head"><h2 class="panel-title" id="eventShapeTitle">Event shape</h2></div>
+            <div class="panel-body">
+              <dl class="detail-grid event-shape">
+                <div><dt>event</dt><dd class="mono-sm">position | status</dd></div>
+                <div><dt>id</dt><dd class="mono-sm">monotonic sequence</dd></div>
+                <div><dt>data</dt><dd class="mono-sm">JSON payload</dd></div>
+                <div><dt>retry</dt><dd class="mono-sm">3000 ms</dd></div>
+              </dl>
+              <p class="label">Heartbeat comments every 15 s keep proxies awake.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+          <p>A zero-dependency mock vehicle API and fleet operations site. Every vehicle, plate, driver and location is generated - nothing here is real.</p>
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mock Vehicle API</span><span class="plate-number">FL-400-EV</span></span>
+          <a class="footer-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download the source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="footer-col"><h2>Site</h2><ul><li><a href="dashboard.html"><span class="num">01</span>Dashboard</a></li><li><a href="explorer.html"><span class="num">02</span>Explorer</a></li><li><a href="map.html"><span class="num">03</span>Coverage</a></li><li><a href="stream.html"><span class="num">04</span>Stream</a></li><li><a href="status.html"><span class="num">07</span>Status</a></li></ul></div>
+        <div class="footer-col"><h2>Manual</h2><ul><li><a href="docs.html"><span class="num">05</span>API docs</a></li><li><a href="playground.html"><span class="num">06</span>Playground</a></li><li><a href="about.html"><span class="num">08</span>About</a></li><li><a href="changelog.html"><span class="num">09</span>Changelog</a></li><li><a href="faq.html"><span class="num">10</span>FAQ</a></li></ul></div>
+        <div class="footer-col"><h2>API</h2><ul><li><a href="/api">API index</a></li><li><a href="/api/vehicles">/api/vehicles</a></li><li><a href="/api/stats">/api/stats</a></li><li><a href="/api/health">/api/health</a></li><li><a href="/api/positions">/api/positions</a></li><li><a href="/api/openapi.json">OpenAPI 3.1</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Fleet Live · MIT</span>
+        <span class="footer-author">Built by <a href="https://www.jawadiftikhar.com" target="_blank" rel="noopener">Jawad Iftikhar</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com/projects" target="_blank" rel="noopener">Projects</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com#contact" target="_blank" rel="noopener">Hire</a><span class="sep" aria-hidden="true">·</span><a href="mailto:hello@jawadiftikhar.com">Email</a><span class="sep" aria-hidden="true">·</span><a href="https://wa.me/923076987496" target="_blank" rel="noopener">WhatsApp</a></span>
+        <span class="live-tag"><span class="dot dot--ok" aria-hidden="true"></span>Mock data only</span>
+        <span>Local time <span data-clock>--:--</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/stream.js"></script>
+</body>
+</html>

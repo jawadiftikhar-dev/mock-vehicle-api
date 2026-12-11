@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Jawad Iftikhar">
+  <title>API Playground - Call the Mock Vehicle API | Fleet Live</title>
+  <meta name="description" content="Build and fire real requests against the Mock Vehicle API: choose a method, add query parameters, edit a JSON body and inspect the status, headers and response.">
+  <link rel="canonical" href="https://jawadiftikhar-dev.github.io/mock-vehicle-api/playground.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fleet Live">
+  <meta property="og:title" content="API Playground - Mock Vehicle API">
+  <meta property="og:description" content="Build and fire real requests against the mock fleet API from the browser.">
+  <meta property="og:url" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/playground.html">
+  <meta property="og:image" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/assets/img/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/core.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>Index</button>
+      <nav class="index-nav" id="site-nav" aria-label="Primary">
+        <a href="dashboard.html"><span class="num">01</span>Dashboard</a>
+        <a href="explorer.html"><span class="num">02</span>Explorer</a>
+        <a href="map.html"><span class="num">03</span>Coverage</a>
+        <a href="stream.html"><span class="num">04</span>Stream</a>
+        <a href="docs.html"><span class="num">05</span>Docs</a>
+        <a href="playground.html" aria-current="page"><span class="num">06</span>Playground</a>
+        <a href="status.html"><span class="num">07</span>Status</a>
+        <a class="nav-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download<span aria-hidden="true"> ↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="page-head">
+        <div class="kicker">
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mode</span><span class="plate-number">Console</span></span>
+          <span class="label">Requests hit the real local API</span>
+        </div>
+        <h1 class="page-title">API playground</h1>
+        <p class="page-lede">Compose a request, send it, and read the actual response. Mutations (PATCH, POST, DELETE) change the running mock dataset until it is regenerated.</p>
+      </header>
+
+      <div class="playground-layout">
+        <aside class="playground-side">
+          <section class="panel" aria-labelledby="presetsTitle">
+            <div class="panel-head"><h2 class="panel-title" id="presetsTitle">Request presets</h2></div>
+            <div class="preset-groups" id="presetGroups"></div>
+          </section>
+          <section class="panel" aria-labelledby="historyTitle">
+            <div class="panel-head"><h2 class="panel-title" id="historyTitle">History</h2><button class="btn btn-ghost btn-sm" type="button" id="clearHistory">Clear</button></div>
+            <div class="history-list" id="historyList"><p class="label history-empty">No requests yet.</p></div>
+          </section>
+        </aside>
+
+        <div class="playground-main">
+          <section class="panel" aria-labelledby="requestTitle">
+            <div class="panel-head">
+              <h2 class="panel-title" id="requestTitle">Request</h2>
+              <span class="label">Ctrl + Enter to send</span>
+            </div>
+            <form class="request-form" id="requestForm">
+              <div class="request-line">
+                <label class="visually-hidden" for="reqMethod">HTTP method</label>
+                <select class="select method-select" id="reqMethod">
+                  <option>GET</option>
+                  <option>POST</option>
+                  <option>PATCH</option>
+                  <option>DELETE</option>
+                </select>
+                <span class="request-base mono" aria-hidden="true">http://localhost:3000</span>
+                <label class="visually-hidden" for="reqPath">Request path</label>
+                <input class="input request-path" id="reqPath" type="text" value="/api/vehicles?limit=5" spellcheck="false" autocomplete="off">
+                <button class="btn btn-primary" type="submit" id="sendBtn">Send</button>
+              </div>
+
+              <div class="params">
+                <div class="params-head">
+                  <span class="label">Query parameters</span>
+                  <button class="btn btn-ghost btn-sm" type="button" id="addParam">+ Add param</button>
+                </div>
+                <div class="param-list" id="paramList"></div>
+              </div>
+
+              <div class="field body-field" id="bodyField" hidden>
+                <label for="reqBody">JSON body</label>
+                <textarea class="textarea" id="reqBody" rows="7" spellcheck="false" placeholder='{ "status": "maintenance" }'></textarea>
+                <p class="field-error" id="bodyError" hidden>Body must be valid JSON.</p>
+              </div>
+
+              <div class="request-actions">
+                <button class="btn btn-ghost btn-sm" type="button" id="resetRequest">Reset</button>
+                <a class="text-link" id="openRequest" href="/api/vehicles?limit=5" target="_blank" rel="noopener">Open URL in new tab ↗</a>
+              </div>
+            </form>
+          </section>
+
+          <section class="panel response-panel" aria-labelledby="responseTitle">
+            <div class="panel-head">
+              <h2 class="panel-title" id="responseTitle">Response</h2>
+              <div class="response-meta">
+                <span class="badge badge--muted" id="responseStatus">No request</span>
+                <span class="label" id="responseTime">—</span>
+                <span class="label" id="responseSize">—</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-copy="#responseBody">Copy body</button>
+              </div>
+            </div>
+            <div class="response-tabs" role="tablist" aria-label="Response view">
+              <button class="response-tab is-active" type="button" role="tab" aria-selected="true" data-response-tab="body" id="tabBody">Body</button>
+              <button class="response-tab" type="button" role="tab" aria-selected="false" data-response-tab="headers" id="tabHeaders">Headers</button>
+            </div>
+            <div class="response-body" id="responseBody" role="tabpanel" aria-labelledby="tabBody" aria-live="polite">
+              <div class="empty-state"><span class="empty-title">Nothing sent yet</span><span>Pick a preset or compose a request, then press Send.</span></div>
+            </div>
+            <div class="response-body" id="responseHeaders" role="tabpanel" aria-labelledby="tabHeaders" hidden></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+          <p>A zero-dependency mock vehicle API and fleet operations site. Every vehicle, plate, driver and location is generated - nothing here is real.</p>
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mock Vehicle API</span><span class="plate-number">FL-400-EV</span></span>
+          <a class="footer-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download the source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="footer-col"><h2>Site</h2><ul><li><a href="dashboard.html"><span class="num">01</span>Dashboard</a></li><li><a href="explorer.html"><span class="num">02</span>Explorer</a></li><li><a href="map.html"><span class="num">03</span>Coverage</a></li><li><a href="stream.html"><span class="num">04</span>Stream</a></li><li><a href="status.html"><span class="num">07</span>Status</a></li></ul></div>
+        <div class="footer-col"><h2>Manual</h2><ul><li><a href="docs.html"><span class="num">05</span>API docs</a></li><li><a href="playground.html"><span class="num">06</span>Playground</a></li><li><a href="about.html"><span class="num">08</span>About</a></li><li><a href="changelog.html"><span class="num">09</span>Changelog</a></li><li><a href="faq.html"><span class="num">10</span>FAQ</a></li></ul></div>
+        <div class="footer-col"><h2>API</h2><ul><li><a href="/api">API index</a></li><li><a href="/api/vehicles">/api/vehicles</a></li><li><a href="/api/stats">/api/stats</a></li><li><a href="/api/health">/api/health</a></li><li><a href="/api/positions">/api/positions</a></li><li><a href="/api/openapi.json">OpenAPI 3.1</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Fleet Live · MIT</span>
+        <span class="footer-author">Built by <a href="https://www.jawadiftikhar.com" target="_blank" rel="noopener">Jawad Iftikhar</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com/projects" target="_blank" rel="noopener">Projects</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com#contact" target="_blank" rel="noopener">Hire</a><span class="sep" aria-hidden="true">·</span><a href="mailto:hello@jawadiftikhar.com">Email</a><span class="sep" aria-hidden="true">·</span><a href="https://wa.me/923076987496" target="_blank" rel="noopener">WhatsApp</a></span>
+        <span class="live-tag"><span class="dot dot--ok" aria-hidden="true"></span>Mock data only</span>
+        <span>Local time <span data-clock>--:--</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/playground.js"></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Jawad Iftikhar">
+  <title>Changelog - Platform Rebuild Release Notes | Fleet Live</title>
+  <meta name="description" content="Release notes for the Mock Vehicle API platform: the 1.0.0 rebuild adds the multipage fleet site, a zero-dependency API, SSE stream, OpenAPI contract and test suite.">
+  <link rel="canonical" href="https://jawadiftikhar-dev.github.io/mock-vehicle-api/changelog.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fleet Live">
+  <meta property="og:title" content="Changelog - Mock Vehicle API">
+  <meta property="og:description" content="What shipped in the 1.0.0 platform rebuild.">
+  <meta property="og:url" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/changelog.html">
+  <meta property="og:image" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/assets/img/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/core.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>Index</button>
+      <nav class="index-nav" id="site-nav" aria-label="Primary">
+        <a href="dashboard.html"><span class="num">01</span>Dashboard</a>
+        <a href="explorer.html"><span class="num">02</span>Explorer</a>
+        <a href="map.html"><span class="num">03</span>Coverage</a>
+        <a href="stream.html"><span class="num">04</span>Stream</a>
+        <a href="docs.html"><span class="num">05</span>Docs</a>
+        <a href="playground.html"><span class="num">06</span>Playground</a>
+        <a href="status.html"><span class="num">07</span>Status</a>
+        <a class="nav-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download<span aria-hidden="true"> ↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="page-head">
+        <div class="kicker">
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Log</span><span class="plate-number">Release</span></span>
+          <span class="label">Newest first</span>
+        </div>
+        <h1 class="page-title">Changelog</h1>
+        <p class="page-lede">A record of what actually shipped. This project keeps one honest release log rather than a fabricated history.</p>
+      </header>
+
+      <div class="release">
+        <header class="release-head">
+          <div class="release-id">
+            <span class="release-version">1.0.0</span>
+            <span class="badge badge--live">Current</span>
+          </div>
+          <time class="release-date mono" datetime="2026-12-11">2026-12-11</time>
+          <h2 class="release-title">Platform rebuild</h2>
+          <p class="release-summary">The demo becomes a complete, multipage fleet platform: a zero-dependency API with a live stream, eight working pages, a documented contract and a real test suite.</p>
+        </header>
+
+        <section class="release-group">
+          <h3>Added</h3>
+          <ul>
+            <li>Multipage site: dashboard, explorer, coverage plot, stream console, docs, playground, status, about, changelog, FAQ and a designed 404.</li>
+            <li>Versioned REST surface under <code>/api</code>: list with filtering, search, sorting and pagination, single vehicle, telemetry updates, stats and health.</li>
+            <li>SSE hub with event ids, retry hints, heartbeats and synthetic event emission for demos.</li>
+            <li>Dispatch action log with create, list and clear endpoints.</li>
+            <li>OpenAPI 3.1 contract served at <code>/api/openapi.json</code>.</li>
+            <li>Deterministic dataset generator with 20+ vehicle fields, 25 cities and a fixed seed.</li>
+            <li>Test suite on Node's built-in runner covering the generator, store and every API route.</li>
+            <li>SEO layer: per-page metadata, Open Graph, canonical URLs, sitemap, robots and structured data.</li>
+          </ul>
+        </section>
+
+        <section class="release-group">
+          <h3>Changed</h3>
+          <ul>
+            <li>The server is now zero-dependency. The old <code>json-server</code> runtime was replaced with a small router over an in-memory store.</li>
+            <li>Positions are persisted with debounced atomic writes instead of a full synchronous file write on every stream tick.</li>
+            <li>The frontend was consolidated into one vanilla ES-module site; the duplicate React/Vite demo was retired.</li>
+            <li>Project folder renamed to <code>mockvehicle-apiPlatform</code> to follow the workspace naming rules while keeping the original name.</li>
+            <li>Typography and visual identity rebuilt around a field-manual direction with self-hosted variable fonts.</li>
+          </ul>
+        </section>
+
+        <section class="release-group">
+          <h3>Fixed</h3>
+          <ul>
+            <li>Table sorting is now keyboard accessible with <code>aria-sort</code>, instead of click-only headers.</li>
+            <li>The vehicle drawer is a native modal dialog with focus management and an escape path.</li>
+            <li>Every data view has explicit loading, empty and error states.</li>
+            <li>Static assets revalidate correctly, so CSS and JS updates are not served stale.</li>
+            <li>Path traversal is blocked in static file resolution, and API routes return JSON 404s.</li>
+            <li>Security headers (CSP, nosniff, frame denial, referrer policy) are sent on responses.</li>
+          </ul>
+        </section>
+
+        <section class="release-group">
+          <h3>Removed</h3>
+          <ul>
+            <li>The <code>json-server</code> dependency and its lockfile.</li>
+            <li>The second, overlapping dashboard implementation in <code>client/</code>.</li>
+            <li>Inline styles and inline event handlers from the page markup.</li>
+          </ul>
+        </section>
+      </div>
+
+      <p class="release-note label">No older entries are listed because no dated release history exists before this rebuild.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+          <p>A zero-dependency mock vehicle API and fleet operations site. Every vehicle, plate, driver and location is generated - nothing here is real.</p>
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mock Vehicle API</span><span class="plate-number">FL-400-EV</span></span>
+          <a class="footer-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download the source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="footer-col"><h2>Site</h2><ul><li><a href="dashboard.html"><span class="num">01</span>Dashboard</a></li><li><a href="explorer.html"><span class="num">02</span>Explorer</a></li><li><a href="map.html"><span class="num">03</span>Coverage</a></li><li><a href="stream.html"><span class="num">04</span>Stream</a></li><li><a href="status.html"><span class="num">07</span>Status</a></li></ul></div>
+        <div class="footer-col"><h2>Manual</h2><ul><li><a href="docs.html"><span class="num">05</span>API docs</a></li><li><a href="playground.html"><span class="num">06</span>Playground</a></li><li><a href="about.html"><span class="num">08</span>About</a></li><li><a href="changelog.html"><span class="num">09</span>Changelog</a></li><li><a href="faq.html"><span class="num">10</span>FAQ</a></li></ul></div>
+        <div class="footer-col"><h2>API</h2><ul><li><a href="/api">API index</a></li><li><a href="/api/vehicles">/api/vehicles</a></li><li><a href="/api/stats">/api/stats</a></li><li><a href="/api/health">/api/health</a></li><li><a href="/api/positions">/api/positions</a></li><li><a href="/api/openapi.json">OpenAPI 3.1</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Fleet Live · MIT</span>
+        <span class="footer-author">Built by <a href="https://www.jawadiftikhar.com" target="_blank" rel="noopener">Jawad Iftikhar</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com/projects" target="_blank" rel="noopener">Projects</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com#contact" target="_blank" rel="noopener">Hire</a><span class="sep" aria-hidden="true">·</span><a href="mailto:hello@jawadiftikhar.com">Email</a><span class="sep" aria-hidden="true">·</span><a href="https://wa.me/923076987496" target="_blank" rel="noopener">WhatsApp</a></span>
+        <span class="live-tag"><span class="dot dot--ok" aria-hidden="true"></span>Mock data only</span>
+        <span>Local time <span data-clock>--:--</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/site.js"></script>
+</body>
+</html>

@@ -1,168 +1,362 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Fleet Live · Mock Vehicle API</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fleet Live - Free Open-Source Mock Vehicle API &amp; Fleet Dashboard</title>
+  <meta name="description" content="Download a free, open-source fleet dashboard website: 400 mock vehicles over REST, a live SSE stream and a complete multipage Node.js demo. One command, no dependencies.">
+  <meta name="author" content="Jawad Iftikhar">
+  <link rel="canonical" href="https://jawadiftikhar-dev.github.io/mock-vehicle-api/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fleet Live">
+  <meta property="og:title" content="Fleet Live - Free Open-Source Mock Vehicle API">
+  <meta property="og:description" content="Download a free fleet dashboard template: 400 mock vehicles, a live SSE stream and a complete multipage Node.js demo. Zero dependencies.">
+  <meta property="og:url" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/">
+  <meta property="og:image" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/assets/img/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Fleet Live - Free Open-Source Mock Vehicle API">
+  <meta name="twitter:description" content="Download a free fleet dashboard template: 400 mock vehicles, a live SSE stream and a complete multipage Node.js demo. Zero dependencies.">
+  <meta name="twitter:image" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/assets/img/og-cover.png">
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preload" href="assets/fonts/archivo-variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/css/core.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "Fleet Live",
+        "url": "https://jawadiftikhar-dev.github.io/mock-vehicle-api/",
+        "description": "A zero-dependency mock vehicle API with a live SSE stream and fleet operations dashboard."
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "Fleet Live Mock Vehicle API",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "description": "Mock fleet REST API and Server-Sent Events position stream with 400 generated vehicles."
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<header class="app-header">
-  <div class="brand">
-    <a class="brand-logo" href="./" aria-label="Home">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-           stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 13h2l2-5h10l2 5h2"/><path d="M5 13v5h14v-5"/>
-        <circle cx="8" cy="18" r="2"/><circle cx="16" cy="18" r="2"/>
-      </svg>
-    </a>
-    <div>
-      <h1><a href="./">Fleet Live</a></h1>
-      <p>Mock Vehicle API · real-time position stream</p>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="index.html">
+        <span class="wordmark-plate" aria-hidden="true">FL</span>
+        <span class="wordmark-text">Fleet Live</span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">
+        <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        Index
+      </button>
+      <nav class="index-nav" id="site-nav" aria-label="Primary">
+        <a href="dashboard.html"><span class="num">01</span>Dashboard</a>
+        <a href="explorer.html"><span class="num">02</span>Explorer</a>
+        <a href="map.html"><span class="num">03</span>Coverage</a>
+        <a href="stream.html"><span class="num">04</span>Stream</a>
+        <a href="docs.html"><span class="num">05</span>Docs</a>
+        <a href="playground.html"><span class="num">06</span>Playground</a>
+        <a href="status.html"><span class="num">07</span>Status</a>
+        <a class="nav-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download<span aria-hidden="true"> ↗</span></a>
+      </nav>
     </div>
-    <nav class="nav" aria-label="Primary">
-      <a href="./" class="is-active">Dashboard</a>
-      <a href="./explorer">Explorer</a>
-      <a href="./about">About</a>
-    </nav>
-  </div>
+  </header>
 
-  <div class="header-right">
-    <div class="conn-pill" id="connPill" aria-live="polite">
-      <span class="conn-dot off" id="connDot"></span>
-      <span id="connText">Connecting…</span>
-    </div>
-  </div>
-</header>
-
-<main class="app-main">
-
-  <!-- Stat cards -->
-  <section class="stats" aria-label="Fleet summary">
-    <article class="stat">
-      <div class="stat-label">Vehicles</div>
-      <div class="stat-value" id="stTotal">—</div>
-      <div class="stat-sub">in fleet</div>
-    </article>
-    <article class="stat">
-      <div class="stat-label">Active</div>
-      <div class="stat-value stat-green" id="stActive">—</div>
-      <div class="stat-sub">reporting now</div>
-    </article>
-    <article class="stat">
-      <div class="stat-label">Idle</div>
-      <div class="stat-value stat-amber" id="stIdle">—</div>
-      <div class="stat-sub">parked / waiting</div>
-    </article>
-    <article class="stat">
-      <div class="stat-label">Updates</div>
-      <div class="stat-value stat-blue" id="stUpdates">0</div>
-      <div class="stat-sub">live SSE events</div>
-    </article>
-  </section>
-
-  <div class="grid">
-
-    <!-- Vehicles panel -->
-    <section class="panel" aria-labelledby="vehiclesTitle">
-      <div class="panel-head">
-        <h2 id="vehiclesTitle">Vehicles</h2>
-
-        <div class="panel-tools">
-          <div class="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>
-            </svg>
-            <input id="search" type="search" placeholder="Search plate, driver, status…"
-                   aria-label="Search vehicles" />
-          </div>
-
-          <select id="pageSize" class="select" aria-label="Rows per page">
-            <option value="25">25 / page</option>
-            <option value="50" selected>50 / page</option>
-            <option value="100">100 / page</option>
-            <option value="all">All</option>
-          </select>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="hero-coordinates mono">MOCK VEHICLE API · 400 RECORDS · SSE STREAM · ZERO DEPENDENCIES</p>
+        <h1 class="hero-title" id="hero-title">A fleet<br>you can call.</h1>
+        <p class="hero-lede">A believable vehicle fleet that lives on your machine: 400 generated records, a live position stream, filtering and dispatch actions - all served by the Node standard library.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="dashboard.html">Open the dashboard <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="docs.html">Read the API docs</a>
         </div>
+        <dl class="hero-facts">
+          <div><dt>Fleet</dt><dd>/api/vehicles</dd></div>
+          <div><dt>Stream</dt><dd>/api/positions</dd></div>
+          <div><dt>Runtime</dt><dd>Node stdlib</dd></div>
+        </dl>
       </div>
 
-      <div class="filter-bar" role="toolbar" aria-label="Status filter">
-        <button class="chip is-active" data-status="all">All</button>
-        <button class="chip" data-status="active"><span class="dot dot-green"></span>Active</button>
-        <button class="chip" data-status="idle"><span class="dot dot-amber"></span>Idle</button>
-        <button class="chip" data-status="offline"><span class="dot dot-red"></span>Offline</button>
-        <button class="chip" data-status="maintenance"><span class="dot dot-purple"></span>Maintenance</button>
-      </div>
+      <div class="hero-visual">
+        <div class="hero-specimen" aria-hidden="true">
+          <span class="specimen-tick specimen-tick--tl"></span>
+          <span class="specimen-tick specimen-tick--tr"></span>
+          <span class="specimen-tick specimen-tick--bl"></span>
+          <span class="specimen-tick specimen-tick--br"></span>
+          <div class="plate plate--hero">
+            <span class="plate-state">Mock Vehicle API</span>
+            <span class="plate-number">FL·400·EV</span>
+            <span class="plate-tagline">Fleet Live · demo plate</span>
+          </div>
+          <p class="specimen-caption mono">SPECIMEN A · NOT A REAL PLATE</p>
+        </div>
 
-      <div class="table-scroll">
-        <table class="v-table">
-          <thead>
-            <tr>
-              <th class="col-id sortable" data-sort="id">#</th>
-              <th class="col-plate sortable" data-sort="plate">Plate</th>
-              <th class="col-driver sortable" data-sort="driver">Driver</th>
-              <th class="col-status sortable" data-sort="status">Status</th>
-              <th class="col-lat sortable" data-sort="lat">Lat</th>
-              <th class="col-lng sortable" data-sort="lng">Lng</th>
-              <th class="col-actions">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="rows">
-            <tr><td colspan="7" class="empty">Loading vehicles…</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="pager" id="pager" hidden>
-        <button id="prevPage" class="btn btn-ghost">← Prev</button>
-        <span id="pageInfo" class="pager-info">Page 1</span>
-        <button id="nextPage" class="btn btn-ghost">Next →</button>
+        <div class="dispatch-tape" aria-labelledby="tape-title">
+          <div class="tape-head">
+            <h2 class="tape-title mono" id="tape-title">Dispatch register</h2>
+            <span class="badge badge--live"><span class="dot dot--ok dot--pulse" aria-hidden="true"></span>Live</span>
+          </div>
+          <ol class="tape-list" data-tape-list>
+            <li class="tape-row tape-row--skeleton"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></li>
+            <li class="tape-row tape-row--skeleton"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></li>
+            <li class="tape-row tape-row--skeleton"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></li>
+          </ol>
+          <p class="tape-foot mono" data-tape-foot>Connecting to /api/vehicles…</p>
+        </div>
       </div>
     </section>
 
-    <!-- Live feed panel -->
-    <aside class="panel panel-feed" aria-labelledby="feedTitle">
-      <div class="panel-head">
-        <h2 id="feedTitle">Live position feed</h2>
-        <div class="panel-tools">
-          <button id="pauseBtn" class="btn btn-ghost" title="Pause / resume stream">
-            <span class="btn-ico" aria-hidden="true">⏸</span><span id="pauseLabel">Pause</span>
-          </button>
-          <button id="clearBtn" class="btn btn-ghost" title="Clear feed">Clear</button>
+    <section class="register-strip" aria-label="Fleet at a glance">
+      <div class="wrap register-grid" data-register>
+        <div class="register-cell">
+          <span class="register-label mono">Fleet size</span>
+          <span class="register-value" data-stat="total">400</span>
+          <span class="register-sub mono">generated records</span>
+        </div>
+        <div class="register-cell">
+          <span class="register-label mono">Active now</span>
+          <span class="register-value" data-stat="active">—</span>
+          <span class="register-sub mono">reporting position</span>
+        </div>
+        <div class="register-cell">
+          <span class="register-label mono">Cities</span>
+          <span class="register-value" data-stat="cities">—</span>
+          <span class="register-sub mono">across the US</span>
+        </div>
+        <div class="register-cell">
+          <span class="register-label mono">Odometer</span>
+          <span class="register-value" data-stat="miles">—</span>
+          <span class="register-sub mono">total mock miles</span>
         </div>
       </div>
-      <div class="feed" id="feed">
-        <div class="empty">Waiting for the first position update…</div>
+    </section>
+
+    <section class="section wrap" id="capabilities" aria-labelledby="capabilities-title">
+      <div class="section-head">
+        <span class="section-num">01 / Capabilities</span>
+        <div>
+          <h2 class="section-title" id="capabilities-title">Everything a fleet demo needs, nothing it doesn't.</h2>
+          <p class="section-desc">The whole platform is one Node process and one JSON dataset. No database, no build step, no accounts.</p>
+        </div>
       </div>
-    </aside>
-  </div>
+      <ol class="capability-list">
+        <li class="capability">
+          <span class="capability-num mono">01</span>
+          <div><h3 class="capability-title">REST fleet records</h3><p>400 vehicles with plates, drivers, cities, telemetry, VINs and status. Filter, search, sort and paginate server-side.</p></div>
+          <span class="capability-tag mono">/api/vehicles</span>
+        </li>
+        <li class="capability">
+          <span class="capability-num mono">02</span>
+          <div><h3 class="capability-title">Live SSE stream</h3><p>A moving vehicle every five seconds, plus status changes and heartbeats. Consume it with the built-in <code>EventSource</code>.</p></div>
+          <span class="capability-tag mono">/api/positions</span>
+        </li>
+        <li class="capability">
+          <span class="capability-num mono">03</span>
+          <div><h3 class="capability-title">Dispatch actions</h3><p>Post notes and status changes from the dashboard or playground. The action log is readable over the API.</p></div>
+          <span class="capability-tag mono">/api/actions</span>
+        </li>
+        <li class="capability">
+          <span class="capability-num mono">04</span>
+          <div><h3 class="capability-title">Atomic persistence</h3><p>Positions are held in memory and written to disk with debounced, atomic file swaps - a crash never corrupts the dataset.</p></div>
+          <span class="capability-tag mono">data/vehicles.json</span>
+        </li>
+        <li class="capability">
+          <span class="capability-num mono">05</span>
+          <div><h3 class="capability-title">OpenAPI document</h3><p>A machine-readable contract for every route ships with the project and is served by the API itself.</p></div>
+          <span class="capability-tag mono">/api/openapi.json</span>
+        </li>
+        <li class="capability">
+          <span class="capability-num mono">06</span>
+          <div><h3 class="capability-title">Zero dependencies</h3><p>No npm install needed. Node 18+ runs the server, the tests and the dataset generator as-is.</p></div>
+          <span class="capability-tag mono">node server.js</span>
+        </li>
+      </ol>
+    </section>
 
-<footer class="app-footer">
-  <span>Mock API · <a href="./vehicles">/vehicles</a> · <a href="./vehicles/1">/vehicles/:id</a> · <a href="./positions">/positions</a></span>
-  <span>Updates every 5 s</span>
-</footer>
+    <section class="section wrap" id="endpoints" aria-labelledby="endpoints-title">
+      <div class="section-head">
+        <span class="section-num">02 / Endpoint index</span>
+        <div>
+          <h2 class="section-title" id="endpoints-title">The whole surface area, on one page.</h2>
+          <p class="section-desc">Every route is real. The docs page has parameters, examples and error shapes; the playground lets you call them.</p>
+        </div>
+      </div>
+      <div class="endpoint-table-wrap">
+        <table class="endpoint-table">
+          <caption class="visually-hidden">Public API endpoints</caption>
+          <thead><tr><th scope="col">Method</th><th scope="col">Path</th><th scope="col">Returns</th></tr></thead>
+          <tbody>
+            <tr><td><span class="method method--get">GET</span></td><td><code>/api/vehicles</code></td><td>Paginated vehicle envelope with filters and sort</td></tr>
+            <tr><td><span class="method method--get">GET</span></td><td><code>/api/vehicles/:id</code></td><td>One vehicle record</td></tr>
+            <tr><td><span class="method method--patch">PATCH</span></td><td><code>/api/vehicles/:id</code></td><td>Updated telemetry or status</td></tr>
+            <tr><td><span class="method method--get">GET</span></td><td><code>/api/stats</code></td><td>Status counts, average speed, coverage</td></tr>
+            <tr><td><span class="method method--get">GET</span></td><td><code>/api/positions</code></td><td>Server-Sent Events position stream</td></tr>
+            <tr><td><span class="method method--get">GET</span></td><td><code>/api/health</code></td><td>Uptime, dataset and stream health</td></tr>
+            <tr><td><span class="method method--post">POST</span></td><td><code>/api/actions</code></td><td>Accepted dispatch action</td></tr>
+            <tr><td><span class="method method--get">GET</span></td><td><code>/api/openapi.json</code></td><td>OpenAPI 3.1 contract</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-</main>
+    <section class="section wrap" id="quickstart" aria-labelledby="quickstart-title">
+      <div class="section-head">
+        <span class="section-num">03 / Quick start</span>
+        <div>
+          <h2 class="section-title" id="quickstart-title">Two commands. No install step.</h2>
+          <p class="section-desc">Requires Node 18.17 or newer. The dataset is generated on first boot if it is missing.</p>
+        </div>
+      </div>
+      <div class="quickstart">
+        <div class="code">
+          <div class="code-head"><span>terminal</span><button class="code-copy" type="button" data-copy="#quickstart-code">Copy</button></div>
+          <pre id="quickstart-code"><span class="tok-null">$</span> node server.js
+  Fleet Live - Mock Vehicle API
+  400 vehicles | SSE every 5000ms | zero dependencies
 
-<!-- Detail drawer -->
-<div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-<aside class="drawer" id="drawer" hidden aria-labelledby="drawerTitle">
-  <header class="drawer-head">
-    <h3 id="drawerTitle">Vehicle details</h3>
-    <button class="btn-icon" id="drawerClose" aria-label="Close details">✕</button>
-  </header>
-  <div class="drawer-body" id="drawerBody"></div>
-  <footer class="drawer-foot">
-    <button class="btn btn-ghost" id="drawerClose2">Close</button>
-    <button class="btn btn-primary" id="drawerLocate">Locate in table</button>
+  Site        http://localhost:3000/
+  Dashboard   http://localhost:3000/dashboard
+  API         http://localhost:3000/api
+
+<span class="tok-null">$</span> curl http://localhost:3000/api/vehicles?limit=2</pre>
+        </div>
+        <div class="quickstart-notes">
+          <p class="note note--accent"><strong>One command.</strong> <code>npm start</code> does the same thing. The server generates <code>data/vehicles.json</code> if it does not exist.</p>
+          <ul class="check-list">
+            <li>Change the fleet size: <code>node scripts/generate-vehicles.js --count 1200</code></li>
+            <li>Change the stream pace: <code>SSE_INTERVAL_MS=1000 node server.js</code></li>
+            <li>Run the tests: <code>npm test</code></li>
+            <li>Read the contract: <a class="text-link" href="/api/openapi.json">/api/openapi.json</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="download" aria-labelledby="download-title">
+      <div class="section-head">
+        <span class="section-num">04 / Download</span>
+        <div>
+          <h2 class="section-title" id="download-title">Free to download. Free to change.</h2>
+          <p class="section-desc">The whole platform is open source under the MIT license. Clone it, rename it, strip it for parts - or hire me to build the version you actually need.</p>
+        </div>
+      </div>
+      <div class="download-grid">
+        <div class="download-card">
+          <span class="label">The code</span>
+          <h3 class="download-title">Take the whole platform</h3>
+          <p>Server, multipage site, tests, OpenAPI contract, deterministic dataset generator and the GitHub Pages demo data.</p>
+          <div class="code">
+            <div class="code-head"><span>terminal</span><button class="code-copy" type="button" data-copy="#cloneCode">Copy</button></div>
+            <pre id="cloneCode">git clone https://github.com/jawadiftikhar-dev/mock-vehicle-api.git
+cd mock-vehicle-api-platform
+node server.js</pre>
+          </div>
+          <a class="btn btn-primary" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download on GitHub <span aria-hidden="true">↗</span></a>
+          <p class="download-note mono">MIT · free forever · 0 npm dependencies</p>
+        </div>
+        <div class="download-card download-card--author">
+          <span class="label">Make it yours</span>
+          <h3 class="download-title">Need a custom build?</h3>
+          <p>I design and build custom websites with full integrations and premium design. If you want this turned into your own product - or a completely different site - let's talk.</p>
+          <ul class="download-links">
+            <li><span class="download-link-key mono">Hire</span><a href="https://www.jawadiftikhar.com#contact" target="_blank" rel="noopener">jawadiftikhar.com/contact ↗</a></li>
+            <li><span class="download-link-key mono">Email</span><a href="mailto:hello@jawadiftikhar.com">hello@jawadiftikhar.com</a></li>
+            <li><span class="download-link-key mono">WhatsApp</span><a href="https://wa.me/923076987496" target="_blank" rel="noopener">+92 307 6987496 ↗</a></li>
+            <li><span class="download-link-key mono">Portfolio</span><a href="https://www.jawadiftikhar.com/projects" target="_blank" rel="noopener">jawadiftikhar.com/projects ↗</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" id="contents" aria-labelledby="contents-title">
+      <div class="section-head">
+        <span class="section-num">05 / Contents</span>
+        <div>
+          <h2 class="section-title" id="contents-title">Every page in this manual.</h2>
+          <p class="section-desc">The site is the product: a live dashboard, a data explorer, a coverage plot, a stream console, full docs, a playground and a status board.</p>
+        </div>
+      </div>
+      <ol class="contents-list">
+        <li><a href="dashboard.html"><span class="contents-num mono">01</span><span class="contents-name">Dashboard</span><span class="contents-desc">Live fleet table, stream feed, dispatch drawer</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="explorer.html"><span class="contents-num mono">02</span><span class="contents-name">Explorer</span><span class="contents-desc">Search, filter and inspect individual records</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="map.html"><span class="contents-num mono">03</span><span class="contents-name">Coverage</span><span class="contents-desc">A coordinate plot of every vehicle and city</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="stream.html"><span class="contents-num mono">04</span><span class="contents-name">Stream</span><span class="contents-desc">Watch SSE events arrive in real time</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="docs.html"><span class="contents-num mono">05</span><span class="contents-name">Docs</span><span class="contents-desc">Parameters, examples, errors, stream contract</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="playground.html"><span class="contents-num mono">06</span><span class="contents-name">Playground</span><span class="contents-desc">Build and fire real requests from the browser</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="status.html"><span class="contents-num mono">07</span><span class="contents-name">Status</span><span class="contents-desc">Health checks, uptime and stream clients</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="about.html"><span class="contents-num mono">08</span><span class="contents-name">About</span><span class="contents-desc">Why it exists, how it is built, what it is not</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="changelog.html"><span class="contents-num mono">09</span><span class="contents-name">Changelog</span><span class="contents-desc">What shipped in this release</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+        <li><a href="faq.html"><span class="contents-num mono">10</span><span class="contents-name">FAQ</span><span class="contents-desc">Persistence, resets, ports, offline use</span><span class="contents-arrow" aria-hidden="true">→</span></a></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html">
+            <span class="wordmark-plate" aria-hidden="true">FL</span>
+            <span class="wordmark-text">Fleet Live</span>
+          </a>
+          <p>A zero-dependency mock vehicle API and fleet operations site. Every vehicle, plate, driver and location is generated - nothing here is real.</p>
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mock Vehicle API</span><span class="plate-number">FL-400-EV</span></span>
+          <a class="footer-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download the source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="footer-col">
+          <h2>Site</h2>
+          <ul>
+            <li><a href="dashboard.html"><span class="num">01</span>Dashboard</a></li>
+            <li><a href="explorer.html"><span class="num">02</span>Explorer</a></li>
+            <li><a href="map.html"><span class="num">03</span>Coverage</a></li>
+            <li><a href="stream.html"><span class="num">04</span>Stream</a></li>
+            <li><a href="status.html"><span class="num">07</span>Status</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>Manual</h2>
+          <ul>
+            <li><a href="docs.html"><span class="num">05</span>API docs</a></li>
+            <li><a href="playground.html"><span class="num">06</span>Playground</a></li>
+            <li><a href="about.html"><span class="num">08</span>About</a></li>
+            <li><a href="changelog.html"><span class="num">09</span>Changelog</a></li>
+            <li><a href="faq.html"><span class="num">10</span>FAQ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2>API</h2>
+          <ul>
+            <li><a href="/api">API index</a></li>
+            <li><a href="/api/vehicles">/api/vehicles</a></li>
+            <li><a href="/api/stats">/api/stats</a></li>
+            <li><a href="/api/health">/api/health</a></li>
+            <li><a href="/api/positions">/api/positions</a></li>
+            <li><a href="/api/openapi.json">OpenAPI 3.1</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Fleet Live · MIT</span>
+        <span class="footer-author">Built by <a href="https://www.jawadiftikhar.com" target="_blank" rel="noopener">Jawad Iftikhar</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com/projects" target="_blank" rel="noopener">Projects</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com#contact" target="_blank" rel="noopener">Hire</a><span class="sep" aria-hidden="true">·</span><a href="mailto:hello@jawadiftikhar.com">Email</a><span class="sep" aria-hidden="true">·</span><a href="https://wa.me/923076987496" target="_blank" rel="noopener">WhatsApp</a></span>
+        <span class="live-tag"><span class="dot dot--ok" aria-hidden="true"></span>Mock data only</span>
+        <span>Local time <span data-clock>--:--</span></span>
+      </div>
+    </div>
   </footer>
-</aside>
 
-<!-- Toasts -->
-<div class="toast-stack" id="toastStack" aria-live="polite"></div>
-
-<script src="app.js" defer></script>
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/home.js"></script>
 </body>
 </html>

@@ -1,0 +1,286 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mock Vehicle API",
+    "version": "1.0.0",
+    "description": "A zero-dependency mock fleet API with 400 vehicles, filtering, telemetry updates, dispatch actions and a live Server-Sent Events position stream.",
+    "license": { "name": "MIT" }
+  },
+  "servers": [{ "url": "http://localhost:3000", "description": "Local development server" }],
+  "tags": [
+    { "name": "Vehicles", "description": "Fleet records and telemetry" },
+    { "name": "Stream", "description": "Live Server-Sent Events" },
+    { "name": "Actions", "description": "Dispatch actions posted by clients" },
+    { "name": "System", "description": "Health, statistics and metadata" }
+  ],
+  "paths": {
+    "/api/vehicles": {
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "List vehicles",
+        "description": "Returns a paginated, filterable and sortable envelope of vehicles.",
+        "operationId": "listVehicles",
+        "parameters": [
+          { "name": "status", "in": "query", "description": "Filter by fleet status. Use `all` or omit for every status.", "schema": { "type": "string", "enum": ["all", "active", "idle", "offline", "maintenance"] } },
+          { "name": "q", "in": "query", "description": "Free-text search across id, plate, driver, status, city, state, VIN, type, make and model.", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "schema": { "type": "string", "enum": ["id", "plate", "driver", "status", "lat", "lng", "speed", "heading", "city", "state", "odometer", "fuel", "lastSeen"], "default": "id" } },
+          { "name": "order", "in": "query", "schema": { "type": "string", "enum": ["asc", "desc"], "default": "asc" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 400, "default": 25 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Vehicle page",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["data", "meta"],
+                  "properties": {
+                    "data": { "type": "array", "items": { "$ref": "#/components/schemas/Vehicle" } },
+                    "meta": { "$ref": "#/components/schemas/ListMeta" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      }
+    },
+    "/api/vehicles/{id}": {
+      "parameters": [{ "$ref": "#/components/parameters/VehicleId" }],
+      "get": {
+        "tags": ["Vehicles"],
+        "summary": "Get one vehicle",
+        "operationId": "getVehicle",
+        "responses": {
+          "200": {
+            "description": "The vehicle",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Vehicle" } } } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "tags": ["Vehicles"],
+        "summary": "Update vehicle telemetry",
+        "description": "Only status, speed, heading, lat, lng, fuel, odometer and driver are mutable.",
+        "operationId": "updateVehicle",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": { "type": "string", "enum": ["active", "idle", "offline", "maintenance"] },
+                  "speed": { "type": "integer", "minimum": 0 },
+                  "heading": { "type": "integer", "minimum": 0, "maximum": 359 },
+                  "fuel": { "type": "integer", "minimum": 0, "maximum": 100 },
+                  "odometer": { "type": "integer", "minimum": 0 },
+                  "driver": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated vehicle",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Vehicle" } } } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/api/stats": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Fleet aggregates",
+        "operationId": "getStats",
+        "responses": {
+          "200": {
+            "description": "Aggregate fleet statistics",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "$ref": "#/components/schemas/Stats" } } } } }
+          }
+        }
+      }
+    },
+    "/api/health": {
+      "get": {
+        "tags": ["System"],
+        "summary": "Service health",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "description": "Health report",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Health" } } }
+          }
+        }
+      }
+    },
+    "/api/positions": {
+      "get": {
+        "tags": ["Stream"],
+        "summary": "Live position stream",
+        "description": "Server-Sent Events stream. Emits a `position` event for a moving vehicle (default every 5 seconds), occasional `status` events, and `: ping` heartbeats. The legacy alias `/positions` behaves identically.",
+        "operationId": "streamPositions",
+        "responses": {
+          "200": {
+            "description": "SSE stream",
+            "content": { "text/event-stream": { "schema": { "type": "string" }, "example": "event: position\ndata: {\"id\":42,\"plate\":\"XY-9876-ZW\",\"status\":\"active\",\"lat\":38.124789,\"lng\":-97.653012}\n\n" } }
+          }
+        }
+      }
+    },
+    "/api/actions": {
+      "get": {
+        "tags": ["Actions"],
+        "summary": "List dispatch actions",
+        "operationId": "listActions",
+        "responses": { "200": { "description": "Newest first", "content": { "application/json": { "schema": { "type": "object", "properties": { "data": { "type": "array", "items": { "$ref": "#/components/schemas/Action" } }, "total": { "type": "integer" } } } } } } }
+      },
+      "post": {
+        "tags": ["Actions"],
+        "summary": "Queue a dispatch action",
+        "operationId": "createAction",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object", "additionalProperties": true, "example": { "type": "dispatch-note", "vehicleId": 42, "note": "Check tire pressure" } } } }
+        },
+        "responses": {
+          "202": { "description": "Accepted action", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "action": { "$ref": "#/components/schemas/Action" } } } } } },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      },
+      "delete": {
+        "tags": ["Actions"],
+        "summary": "Clear the action log",
+        "operationId": "clearActions",
+        "responses": { "200": { "description": "Cleared", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "removed": { "type": "integer" } } } } } } }
+      }
+    },
+    "/api/stream/emit": {
+      "post": {
+        "tags": ["Stream"],
+        "summary": "Emit one synthetic position event",
+        "description": "Moves a vehicle and broadcasts the event to every connected SSE client. Useful for demos and tests.",
+        "operationId": "emitPosition",
+        "responses": {
+          "202": { "description": "Event broadcast", "content": { "application/json": { "schema": { "type": "object", "properties": { "ok": { "type": "boolean" }, "delivered": { "type": "integer" }, "event": { "$ref": "#/components/schemas/PositionEvent" } } } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "VehicleId": { "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+    },
+    "responses": {
+      "BadRequest": { "description": "Invalid input", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } },
+      "NotFound": { "description": "Resource not found", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } } }
+    },
+    "schemas": {
+      "Vehicle": {
+        "type": "object",
+        "required": ["id", "plate", "driver", "status", "lat", "lng"],
+        "properties": {
+          "id": { "type": "integer", "example": 1 },
+          "plate": { "type": "string", "example": "AB-1234-CD" },
+          "vin": { "type": "string", "example": "1MVAS2GADT8M2NRJX" },
+          "driver": { "type": "string", "example": "James Smith" },
+          "status": { "type": "string", "enum": ["active", "idle", "offline", "maintenance"] },
+          "lat": { "type": "number", "example": 38.123456 },
+          "lng": { "type": "number", "example": -97.654321 },
+          "city": { "type": "string", "example": "Dallas" },
+          "state": { "type": "string", "example": "TX" },
+          "type": { "type": "string", "example": "Cargo van" },
+          "make": { "type": "string", "example": "Ford" },
+          "model": { "type": "string", "example": "Transit" },
+          "year": { "type": "integer", "example": 2024 },
+          "speed": { "type": "integer", "description": "Miles per hour", "example": 42 },
+          "heading": { "type": "integer", "description": "Degrees clockwise from north", "example": 180 },
+          "odometer": { "type": "integer", "description": "Total miles", "example": 48210 },
+          "fuel": { "type": "integer", "description": "Percent remaining", "example": 64 },
+          "lastSeen": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ListMeta": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer", "description": "Matches after filtering" },
+          "dataset": { "type": "integer", "description": "Vehicles in the whole dataset" },
+          "page": { "type": "integer" },
+          "limit": { "type": "integer" },
+          "pages": { "type": "integer" },
+          "sort": { "type": "string" },
+          "order": { "type": "string", "enum": ["asc", "desc"] },
+          "status": { "type": ["string", "null"] },
+          "q": { "type": ["string", "null"] }
+        }
+      },
+      "Stats": {
+        "type": "object",
+        "properties": {
+          "total": { "type": "integer" },
+          "byStatus": { "type": "object", "additionalProperties": { "type": "integer" } },
+          "avgSpeed": { "type": "number" },
+          "moving": { "type": "integer" },
+          "cities": { "type": "integer" },
+          "states": { "type": "integer" },
+          "totalMiles": { "type": "integer" },
+          "updatedAt": { "type": ["string", "null"], "format": "date-time" }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": { "type": "string", "example": "ok" },
+          "service": { "type": "string" },
+          "version": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "uptimeSeconds": { "type": "integer" },
+          "dataset": { "type": "object", "properties": { "total": { "type": "integer" }, "updatedAt": { "type": ["string", "null"] } } },
+          "stream": { "type": "object", "properties": { "clients": { "type": "integer" }, "eventsSent": { "type": "integer" } } },
+          "node": { "type": "string" }
+        }
+      },
+      "Action": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "type": { "type": "string" },
+          "vehicleId": { "type": "integer" },
+          "receivedAt": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": true
+      },
+      "PositionEvent": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "integer" },
+          "plate": { "type": "string" },
+          "driver": { "type": "string" },
+          "status": { "type": "string" },
+          "lat": { "type": "number" },
+          "lng": { "type": "number" },
+          "speed": { "type": "integer" },
+          "heading": { "type": "integer" },
+          "city": { "type": "string" },
+          "state": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" },
+          "sequence": { "type": "integer" }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "details": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  }
+}

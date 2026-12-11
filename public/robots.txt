@@ -1,0 +1,9 @@
+# Fleet Live - Mock Vehicle API
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /vehicles
+Disallow: /actions
+
+# Author: Jawad Iftikhar - https://www.jawadiftikhar.com
+Sitemap: https://jawadiftikhar-dev.github.io/mock-vehicle-api/sitemap.xml

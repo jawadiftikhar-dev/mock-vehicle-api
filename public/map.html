@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Jawad Iftikhar">
+  <title>Fleet Coverage Plot - 400 Vehicles Across the US | Fleet Live</title>
+  <meta name="description" content="A live coordinate plot of the whole mock fleet: 400 vehicles across 25 US cities, filterable by status and isolated by city, with a sortable city register.">
+  <link rel="canonical" href="https://jawadiftikhar-dev.github.io/mock-vehicle-api/map.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fleet Live">
+  <meta property="og:title" content="Fleet Coverage Plot - Mock Vehicle API">
+  <meta property="og:description" content="400 vehicles plotted across the continental US, filterable by status and city.">
+  <meta property="og:url" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/map.html">
+  <meta property="og:image" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/assets/img/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/core.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>Index</button>
+      <nav class="index-nav" id="site-nav" aria-label="Primary">
+        <a href="dashboard.html"><span class="num">01</span>Dashboard</a>
+        <a href="explorer.html"><span class="num">02</span>Explorer</a>
+        <a href="map.html" aria-current="page"><span class="num">03</span>Coverage</a>
+        <a href="stream.html"><span class="num">04</span>Stream</a>
+        <a href="docs.html"><span class="num">05</span>Docs</a>
+        <a href="playground.html"><span class="num">06</span>Playground</a>
+        <a href="status.html"><span class="num">07</span>Status</a>
+        <a class="nav-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download<span aria-hidden="true"> ↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="page-head">
+        <div class="kicker">
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Projection</span><span class="plate-number">EQ · CONUS</span></span>
+          <span class="label">/api/vehicles · lat/lng</span>
+        </div>
+        <h1 class="page-title">Coverage plot</h1>
+        <p class="page-lede">Every vehicle in the register, placed by its coordinates on an equirectangular plot of the continental US. Filter by status, or isolate a city to see where a fleet actually lives.</p>
+      </header>
+
+      <section class="ops-stats coverage-stats" aria-label="Coverage summary">
+        <div class="ops-stat"><span class="label">Plotted</span><strong data-cov="total">—</strong><span class="ops-sub mono">vehicles</span></div>
+        <div class="ops-stat"><span class="label">Cities</span><strong data-cov="cities">—</strong><span class="ops-sub mono">in register</span></div>
+        <div class="ops-stat"><span class="label">States</span><strong data-cov="states">—</strong><span class="ops-sub mono">represented</span></div>
+        <div class="ops-stat"><span class="label">Active</span><strong data-cov="active" class="tone-ok">—</strong><span class="ops-sub mono">reporting</span></div>
+      </section>
+
+      <div class="coverage-layout">
+        <section class="panel coverage-panel" aria-labelledby="plotTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="plotTitle">Position plot</h2>
+            <div class="dash-filters" role="group" aria-label="Filter plot by status">
+              <button class="chip is-active" type="button" data-cov-status="all" aria-pressed="true">All</button>
+              <button class="chip" type="button" data-cov-status="active" aria-pressed="false">Active</button>
+              <button class="chip" type="button" data-cov-status="idle" aria-pressed="false">Idle</button>
+              <button class="chip" type="button" data-cov-status="offline" aria-pressed="false">Offline</button>
+              <button class="chip" type="button" data-cov-status="maintenance" aria-pressed="false">Maint.</button>
+            </div>
+          </div>
+          <div class="coverage-plot-wrap">
+            <div class="coverage-plot" id="coveragePlot" role="img" aria-label="Coordinate plot of the mock fleet across the continental United States">
+              <span class="plot-axis plot-axis--top">49°N</span>
+              <span class="plot-axis plot-axis--bottom">25°N</span>
+              <span class="plot-axis plot-axis--left">125°W</span>
+              <span class="plot-axis plot-axis--right">66°W</span>
+              <div class="plot-dots" id="plotDots"></div>
+            </div>
+            <div class="plot-legend" aria-hidden="true">
+              <span><i class="legend-swatch legend-swatch--active"></i>Active</span>
+              <span><i class="legend-swatch legend-swatch--idle"></i>Idle</span>
+              <span><i class="legend-swatch legend-swatch--offline"></i>Offline</span>
+              <span><i class="legend-swatch legend-swatch--maintenance"></i>Maintenance</span>
+              <span class="plot-legend-note mono" id="plotNote">400 plotted</span>
+            </div>
+          </div>
+        </section>
+
+        <aside class="panel coverage-cities" aria-labelledby="cityTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="cityTitle">City register</h2>
+            <span class="label" id="cityCount">—</span>
+          </div>
+          <div class="city-list" id="cityList">
+            <div class="empty-state"><span class="spinner" aria-hidden="true"></span><span class="empty-title">Loading cities</span></div>
+          </div>
+          <div class="panel-foot"><span class="label" id="cityHint">Select a city to isolate it</span></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+          <p>A zero-dependency mock vehicle API and fleet operations site. Every vehicle, plate, driver and location is generated - nothing here is real.</p>
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mock Vehicle API</span><span class="plate-number">FL-400-EV</span></span>
+          <a class="footer-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download the source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="footer-col"><h2>Site</h2><ul><li><a href="dashboard.html"><span class="num">01</span>Dashboard</a></li><li><a href="explorer.html"><span class="num">02</span>Explorer</a></li><li><a href="map.html"><span class="num">03</span>Coverage</a></li><li><a href="stream.html"><span class="num">04</span>Stream</a></li><li><a href="status.html"><span class="num">07</span>Status</a></li></ul></div>
+        <div class="footer-col"><h2>Manual</h2><ul><li><a href="docs.html"><span class="num">05</span>API docs</a></li><li><a href="playground.html"><span class="num">06</span>Playground</a></li><li><a href="about.html"><span class="num">08</span>About</a></li><li><a href="changelog.html"><span class="num">09</span>Changelog</a></li><li><a href="faq.html"><span class="num">10</span>FAQ</a></li></ul></div>
+        <div class="footer-col"><h2>API</h2><ul><li><a href="/api">API index</a></li><li><a href="/api/vehicles">/api/vehicles</a></li><li><a href="/api/stats">/api/stats</a></li><li><a href="/api/health">/api/health</a></li><li><a href="/api/positions">/api/positions</a></li><li><a href="/api/openapi.json">OpenAPI 3.1</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Fleet Live · MIT</span>
+        <span class="footer-author">Built by <a href="https://www.jawadiftikhar.com" target="_blank" rel="noopener">Jawad Iftikhar</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com/projects" target="_blank" rel="noopener">Projects</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com#contact" target="_blank" rel="noopener">Hire</a><span class="sep" aria-hidden="true">·</span><a href="mailto:hello@jawadiftikhar.com">Email</a><span class="sep" aria-hidden="true">·</span><a href="https://wa.me/923076987496" target="_blank" rel="noopener">WhatsApp</a></span>
+        <span class="live-tag"><span class="dot dot--ok" aria-hidden="true"></span>Mock data only</span>
+        <span>Local time <span data-clock>--:--</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/coverage.js"></script>
+</body>
+</html>

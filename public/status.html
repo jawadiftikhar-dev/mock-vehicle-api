@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Jawad Iftikhar">
+  <title>System Status - API Health &amp; Uptime | Fleet Live</title>
+  <meta name="description" content="Live health checks for the Mock Vehicle API: REST register, fleet statistics, SSE stream, OpenAPI contract, static site, runtime version, uptime and dataset state.">
+  <link rel="canonical" href="https://jawadiftikhar-dev.github.io/mock-vehicle-api/status.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Fleet Live">
+  <meta property="og:title" content="System Status - Mock Vehicle API">
+  <meta property="og:description" content="Live health checks and runtime facts for the mock fleet API.">
+  <meta property="og:url" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/status.html">
+  <meta property="og:image" content="https://jawadiftikhar-dev.github.io/mock-vehicle-api/assets/img/og-cover.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#f7f7f2">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="assets/css/core.css">
+  <link rel="stylesheet" href="assets/css/pages.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav"><span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>Index</button>
+      <nav class="index-nav" id="site-nav" aria-label="Primary">
+        <a href="dashboard.html"><span class="num">01</span>Dashboard</a>
+        <a href="explorer.html"><span class="num">02</span>Explorer</a>
+        <a href="map.html"><span class="num">03</span>Coverage</a>
+        <a href="stream.html"><span class="num">04</span>Stream</a>
+        <a href="docs.html"><span class="num">05</span>Docs</a>
+        <a href="playground.html"><span class="num">06</span>Playground</a>
+        <a href="status.html" aria-current="page"><span class="num">07</span>Status</a>
+        <a class="nav-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download<span aria-hidden="true"> ↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap">
+      <header class="page-head">
+        <div class="kicker">
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Board</span><span class="plate-number">Health</span></span>
+          <span class="badge badge--muted" id="overallBadge"><span class="dot" aria-hidden="true"></span>Checking</span>
+        </div>
+        <h1 class="page-title">System status</h1>
+        <p class="page-lede">Six checks against the running service, measured from your browser. Nothing is cached and nothing is faked - if a route is down, it shows here.</p>
+      </header>
+
+      <div class="status-layout">
+        <section class="panel status-panel" aria-labelledby="checksTitle">
+          <div class="panel-head">
+            <h2 class="panel-title" id="checksTitle">Health checks</h2>
+            <button class="btn btn-ghost btn-sm" type="button" id="runChecks">Run checks</button>
+          </div>
+          <div class="status-banner" id="statusBanner" aria-live="polite">
+            <span class="status-light status-light--wait" id="overallLight" aria-hidden="true"></span>
+            <div>
+              <h2 class="status-banner-title" id="overallText">Running checks…</h2>
+              <p class="status-banner-sub" id="overallSub">Probing the API, stream and static site.</p>
+            </div>
+          </div>
+          <ul class="status-checks" id="statusChecks" aria-label="Individual checks">
+            <li class="status-check"><span class="skeleton sk-w120"></span><span class="skeleton sk-w180"></span></li>
+            <li class="status-check"><span class="skeleton sk-w140"></span><span class="skeleton sk-w150"></span></li>
+            <li class="status-check"><span class="skeleton sk-w100"></span><span class="skeleton sk-w200"></span></li>
+          </ul>
+          <div class="panel-foot">
+            <span class="label" id="checkedAt">Not checked yet</span>
+            <span class="label">Auto-refresh · 30 s</span>
+          </div>
+        </section>
+
+        <aside class="status-side">
+          <section class="panel" aria-labelledby="runtimeTitle">
+            <div class="panel-head"><h2 class="panel-title" id="runtimeTitle">Runtime</h2><span class="label" id="runtimeVersion">v1.0.0</span></div>
+            <dl class="detail-grid status-facts" id="runtimeFacts">
+              <div><dt>Service</dt><dd class="mono-sm">mockvehicle-api-platform</dd></div>
+              <div><dt>Node</dt><dd class="mono-sm" data-runtime="node">—</dd></div>
+              <div><dt>Uptime</dt><dd class="mono-sm" data-runtime="uptime">—</dd></div>
+              <div><dt>Stream clients</dt><dd class="mono-sm" data-runtime="clients">—</dd></div>
+              <div><dt>Events sent</dt><dd class="mono-sm" data-runtime="events">—</dd></div>
+              <div><dt>Dataset updated</dt><dd class="mono-sm" data-runtime="updated">—</dd></div>
+            </dl>
+          </section>
+          <section class="panel" aria-labelledby="datasetTitle">
+            <div class="panel-head"><h2 class="panel-title" id="datasetTitle">Dataset</h2></div>
+            <div class="panel-body dataset-facts">
+              <div class="dataset-fact"><span class="label">Vehicles</span><strong data-dataset="total">400</strong></div>
+              <div class="dataset-fact"><span class="label">Cities</span><strong data-dataset="cities">—</strong></div>
+              <div class="dataset-fact"><span class="label">States</span><strong data-dataset="states">—</strong></div>
+              <div class="dataset-fact"><span class="label">Avg speed</span><strong data-dataset="speed">—</strong></div>
+              <p class="label status-note">Mutable demo data. Regenerate with <code>npm run generate</code>.</p>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a class="wordmark" href="index.html"><span class="wordmark-plate" aria-hidden="true">FL</span><span class="wordmark-text">Fleet Live</span></a>
+          <p>A zero-dependency mock vehicle API and fleet operations site. Every vehicle, plate, driver and location is generated - nothing here is real.</p>
+          <span class="plate plate--tag" aria-hidden="true"><span class="plate-state">Mock Vehicle API</span><span class="plate-number">FL-400-EV</span></span>
+          <a class="footer-download" href="https://github.com/jawadiftikhar-dev/mock-vehicle-api" target="_blank" rel="noopener">Download the source <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="footer-col"><h2>Site</h2><ul><li><a href="dashboard.html"><span class="num">01</span>Dashboard</a></li><li><a href="explorer.html"><span class="num">02</span>Explorer</a></li><li><a href="map.html"><span class="num">03</span>Coverage</a></li><li><a href="stream.html"><span class="num">04</span>Stream</a></li><li><a href="status.html"><span class="num">07</span>Status</a></li></ul></div>
+        <div class="footer-col"><h2>Manual</h2><ul><li><a href="docs.html"><span class="num">05</span>API docs</a></li><li><a href="playground.html"><span class="num">06</span>Playground</a></li><li><a href="about.html"><span class="num">08</span>About</a></li><li><a href="changelog.html"><span class="num">09</span>Changelog</a></li><li><a href="faq.html"><span class="num">10</span>FAQ</a></li></ul></div>
+        <div class="footer-col"><h2>API</h2><ul><li><a href="/api">API index</a></li><li><a href="/api/vehicles">/api/vehicles</a></li><li><a href="/api/stats">/api/stats</a></li><li><a href="/api/health">/api/health</a></li><li><a href="/api/positions">/api/positions</a></li><li><a href="/api/openapi.json">OpenAPI 3.1</a></li></ul></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <span data-year>2026</span> Fleet Live · MIT</span>
+        <span class="footer-author">Built by <a href="https://www.jawadiftikhar.com" target="_blank" rel="noopener">Jawad Iftikhar</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com/projects" target="_blank" rel="noopener">Projects</a><span class="sep" aria-hidden="true">·</span><a href="https://www.jawadiftikhar.com#contact" target="_blank" rel="noopener">Hire</a><span class="sep" aria-hidden="true">·</span><a href="mailto:hello@jawadiftikhar.com">Email</a><span class="sep" aria-hidden="true">·</span><a href="https://wa.me/923076987496" target="_blank" rel="noopener">WhatsApp</a></span>
+        <span class="live-tag"><span class="dot dot--ok" aria-hidden="true"></span>Mock data only</span>
+        <span>Local time <span data-clock>--:--</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/site.js"></script>
+  <script type="module" src="assets/js/status.js"></script>
+</body>
+</html>
