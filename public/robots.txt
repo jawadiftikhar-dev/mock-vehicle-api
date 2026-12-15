@@ -6,4 +6,4 @@ Disallow: /vehicles
 Disallow: /actions
 
 # Author: Jawad Iftikhar - https://www.jawadiftikhar.com
-Sitemap: https://jawadiftikhar-dev.github.io/mock-vehicle-api/sitemap.xml
+Sitemap: https://fleetlive.jawadiftikhar.com/sitemap.xml

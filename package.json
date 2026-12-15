@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Fleet Live - a free, open-source mock vehicle REST API, live SSE position stream, and multipage fleet operations website built with zero dependencies.",
-  "homepage": "https://jawadiftikhar-dev.github.io/mock-vehicle-api/",
+  "homepage": "https://fleetlive.jawadiftikhar.com/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/jawadiftikhar-dev/mock-vehicle-api.git"

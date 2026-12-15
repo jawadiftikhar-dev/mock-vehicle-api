@@ -9,7 +9,7 @@ website - dashboard, explorer, coverage plot, stream console, API docs, playgrou
 status board and more. Clone it, customize it, or use it as the starting point for
 your own dashboard.
 
-- **Live demo (GitHub Pages):** <https://jawadiftikhar-dev.github.io/mock-vehicle-api/>
+- **Live demo (GitHub Pages):** <https://fleetlive.jawadiftikhar.com/>
 - **Source & download:** <https://github.com/jawadiftikhar-dev/mock-vehicle-api>
 - **Author:** [Jawad Iftikhar](https://www.jawadiftikhar.com) · MIT licensed
 
