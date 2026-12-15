@@ -21,7 +21,8 @@
     "dev": "node --watch server.js",
     "generate": "node scripts/generate-vehicles.js",
     "demo": "node scripts/build-demo-data.js",
-    "test": "node --test"
+    "test": "node --test",
+    "qa": "node scripts/qa.mjs"
   },
   "keywords": [
     "mock-api",

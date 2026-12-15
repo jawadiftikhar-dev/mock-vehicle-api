@@ -1,5 +1,8 @@
 # Fleet Live - Free Open-Source Mock Vehicle API & Fleet Dashboard
 
+[![Download the complete source](https://img.shields.io/badge/Download-Complete_Source_Code-111111?style=flat-square&logo=github)](https://github.com/jawadiftikhar-dev/mock-vehicle-api/archive/refs/heads/main.zip)
+Prefer to browse the code? [Open the repository](https://github.com/jawadiftikhar-dev/mock-vehicle-api).
+
 ![Fleet Live cover](public/assets/img/og-cover.png)
 
 **Download a complete fleet dashboard website for free.** Fleet Live is a
@@ -147,3 +150,11 @@ multi-tenant storage - do not expose it on the public internet as-is.
 
 MIT © 2026 Fleet Live / [Jawad Iftikhar](https://www.jawadiftikhar.com). Fonts are
 licensed under the SIL Open Font License (see `public/assets/fonts/`).
+
+---
+
+## License and asset ownership
+
+The source code is MIT licensed - see [LICENSE](LICENSE).
+
+All custom resources - imagery, brand marks, editorial content and other original assets - are the property of Fleet Live and are licensed by [Jawad Iftikhar](https://www.jawadiftikhar.com). They are not covered by the MIT license and may not be reused without written permission.

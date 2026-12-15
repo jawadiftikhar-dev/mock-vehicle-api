@@ -24,3 +24,10 @@ desktop.ini
 # Env
 .env
 .env.local
+
+# --- standard ignores ---
+dist/
+out/
+.next/
+.playwright-mcp/
+*.tsbuildinfo
