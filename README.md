@@ -2,6 +2,7 @@
 
 [![Download the complete source](https://img.shields.io/badge/Download-Complete_Source_Code-111111?style=flat-square&logo=github)](https://github.com/jawadiftikhar-dev/mock-vehicle-api/archive/refs/heads/main.zip)
 Prefer to browse the code? [Open the repository](https://github.com/jawadiftikhar-dev/mock-vehicle-api).
+> **Full documentation:** [docs.jawadiftikhar.com/docs/fleet-live.html](https://docs.jawadiftikhar.com/docs/fleet-live.html) - setup, customisation, deployment and connecting real data.
 
 ![Fleet Live cover](public/assets/img/og-cover.png)
 
